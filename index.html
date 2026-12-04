@@ -181,6 +181,15 @@ mark{background:#ffe3b5;color:inherit;border-radius:3px}
 .spin{display:inline-block;width:17px;height:17px;border:2.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-3px}@keyframes sp{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:.01s!important}}
 .list>.li:first-child{border-top:0}.hrep .rt>span:last-child{display:block;line-height:1.3}.hrep .rt br{display:none}.hrep .rt b,.hrep .rt .rl{display:block}
+/* foldering gaya Drive (Dispo & Surat Keluar) */
+.df-gr{display:grid;grid-template-columns:1fr 1fr;gap:16px 12px;padding-top:12px}
+.df-gr .ar-fo,.ar-fo.df{flex:none;min-height:128px}
+.df-gr .ar-fo{flex:none}
+.ar-fo.df b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35}
+.ar-fo.df .dots{margin-top:auto;flex-wrap:wrap}
+.hs .ar-fo.df{flex:0 0 158px}
+.df-back{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13.5px;color:var(--ac);margin:2px 0 12px}
+.df-h{margin-top:16px}
 </style>
 </head>
 <body>
@@ -558,6 +567,78 @@ function pArsip(k){
     return `<button class="li ar-r" onclick="openItem('${k}','${esc(x.id)}')"><span class="ar-ic" style="--c:${ARC[j]}">${mi(IC[k])}</span><div class="grow"><b>${esc(x.nama)}</b><div class="meta"><small>${x.tgl?fd(x.tgl):"tanpa tanggal"}</small>${Object.keys(g).length?Object.keys(g).map(t=>`<span class="badge b-mu">${T[t]||esc(t)}${g[t]>1?" "+g[t]:""}</span>`).join(""):'<span class="badge chip-no">Belum terhubung</span>'}</div></div></button>`}).join("")}</div>${moreBtn(b.length)}`:'<div class="empty">Tidak ada arsip yang cocok.</div>';
   return h+`</div>`;
 }
+
+/* ---------- foldering gaya Drive: Dispo dan Surat Keluar ----------
+   Tambahan saja. Tampilan lama tetap ada lewat tab "Daftar", fungsi lama tidak diubah. */
+A.sg.dispo="folder";A.sg.arsip_surat="folder";A.dof="";
+const _pList0=pList,_pArsip0=pArsip;
+const dfBack=(t,fn)=>`<button class="df-back" onclick="${fn}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>${t}</button>`;
+const dfSegH=k=>`<div class="seg">${[["folder","Folder"],["list","Daftar"]].map(([v,l])=>`<button class="${A.sg[k]===v?"on":""}" onclick="dfSeg('${k}','${v}')">${l}</button>`).join("")}</div>`;
+const dfRender=()=>{window._keep=0;render();window.scrollTo(0,0)};
+function dfSeg(k,v){A.sg[k]=v;A.dof="";A.arm="";A.arj="";A.ark="";A.mn=40;dfRender()}
+function dfOpen(id){A.dof=id;dfRender()}
+function dfClose(){A.dof="";dfRender()}
+function dfMonth(ym){A.arm=ym;A.arj="";A.ark="";dfRender()}
+const dfFiles=d=>["arsip_nd","arsip_surat"].flatMap(ak=>(S()[ak]||[]).filter(a=>(a.rels||[]).some(x=>x.type==="dispo"&&x.id===d.id)).map(a=>[ak,a]));
+const dfKids=d=>["task","pameran","rapat","konten"].flatMap(kk=>(S()[kk]||[]).filter(x=>x.dispo===d.id).map(x=>[kk,x]));
+function dfCard(d,hi){
+  const n=dfFiles(d).length,kids=dfKids(d).length,c=STC[stCat("dispo",d.status)];
+  return `<button class="ar-fo df ${hi?"sel":""}" onclick="dfOpen('${esc(d.id)}')"><small>${n} FILE</small><b>${esc(d.perihal)}</b><span class="dots"><span><i class="dot" style="background:${c}"></i>${esc(d.status||"–")}</span><span>${kids} turunan</span></span></button>`;
+}
+function dfDispo(){
+  const all=S().dispo||[];
+  let h=`<div class="wrap">${head("Dispositions",all.length+" item",refBtn())}${banner()}`;
+  const d=A.dof?byId("dispo",A.dof):null;
+  if(d){
+    const fs=dfFiles(d),ks=dfKids(d),du=due("dispo",d),kv=[["No. surat",d.no],["Pengirim",d.peng],["Tanggal",d.tgl?fd(d.tgl):""],["Deadline",d.dl?fd(d.dl):""]].filter(x=>x[1]);
+    h+=dfBack("Semua folder","dfClose()");
+    h+=`<div class="card"><div class="s" style="margin:0 0 4px">Folder disposisi</div><div class="sh-t">${esc(d.perihal)}</div><div class="row" style="margin-top:10px;flex-wrap:wrap">${pill("dispo",d)}${du&&du.n<=3?`<span class="badge ${du.c}">${du.t}</span>`:""}</div>${kv.length?`<dl class="kv">${kv.map(([l,v])=>`<dt>${esc(l)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`:""}<button class="lnk alt" onclick="openItem('dispo','${esc(d.id)}')">Lihat detail disposisi</button></div>`;
+    h+=`<div class="ar-h df-h">File di folder · ${fs.length}</div>`;
+    h+=fs.length?`<div class="card list">${fs.map(([ak,a])=>`<button class="li ar-r" onclick="openItem('${ak}','${esc(a.id)}')"><span class="ar-ic" style="--c:${TC[ak]}">${mi(IC[ak])}</span><div class="grow"><b>${esc(a.nama)}</b><div class="meta"><small>${a.tgl?fd(a.tgl):"tanpa tanggal"}</small><span class="badge b-mu">${esc(MENUS[ak].t)}</span></div></div></button>`).join("")}</div>`:`<div class="empty">Belum ada Nota Dinas atau surat yang terhubung ke disposisi ini.</div>`;
+    h+=`<div class="ar-h df-h">Turunan disposisi · ${ks.length}</div>`;
+    h+=ks.length?`<div class="card list">${ks.map(([kk,x])=>`<button class="li" onclick="openItem('${kk}','${esc(x.id)}')"><div class="grow"><b>${esc(MENUS[kk].ti(x))}</b><div class="meta"><small>${esc(MENUS[kk].t)}</small></div></div>${pill(kk,x)}</button>`).join("")}</div>`:`<div class="empty">Belum ada task, pameran, rapat, atau konten dari disposisi ini.</div>`;
+    return h+`</div>`;
+  }
+  A.dof="";
+  const key=r=>r.dl||r.tgl||"9999",act=all.filter(r=>!isDone("dispo",r)).sort((a,b)=>key(a).localeCompare(key(b))),dn=all.filter(r=>isDone("dispo",r)).sort((a,b)=>(b.tgl||"").localeCompare(a.tgl||""));
+  h+=dfSegH("dispo");
+  if(!all.length)return h+`<div class="empty">Belum ada disposisi.</div></div>`;
+  if(act.length)h+=`<div class="ar-h">Akses cepat</div><div class="hs ar-fr">${act.map((r,i)=>dfCard(r,i===0)).join("")}</div>`;
+  h+=`<div class="ar-h">Semua folder</div><div class="df-gr">${[...act,...dn].map(r=>dfCard(r,false)).join("")}</div>`;
+  return h+`</div>`;
+}
+const dfLbl=ym=>ym==="none"?"Tanpa tanggal":MXB[+ym.slice(5,7)-1]+" "+ym.slice(0,4);
+function dfSurat(k){
+  const m=MENUS[k],all=S()[k]||[],jn=["Dukungan","Balasan","Undangan","Lainnya"],fm={};
+  all.forEach(x=>{const ym=(x.tgl||"").slice(0,7)||"none";(fm[ym]=fm[ym]||[]).push(x)});
+  let h=`<div class="wrap">${head("Arsip "+m.t,all.length+" item",refBtn())}${banner()}${dfSegH(k)}`;
+  if(A.arm&&fm[A.arm]){
+    const ro=fm[A.arm],cnt=j=>ro.filter(x=>arJ(k,x)===j).length,T={rilis:"Rilis",task:"Task",dispo:"Dispo"};
+    const b=sortRows(k,ro.filter(x=>!A.arj||arJ(k,x)===A.arj),"new");
+    h+=dfBack("Semua folder","dfMonth('')");
+    h+=`<div class="card"><div class="s" style="margin:0 0 4px">Folder bulan</div><div class="sh-t">${esc(m.t)} ${esc(dfLbl(A.arm))}</div><div class="s" style="margin-top:4px">${ro.length} surat</div></div>`;
+    h+=`<div class="hz"><button class="chip ${A.arj?"":"on"}" onclick="A.arj='';keep()">Semua</button>${jn.filter(j=>cnt(j)).map(j=>`<button class="chip ${A.arj===j?"on":""}" onclick="A.arj=A.arj==='${j}'?'':'${j}';keep()">${j} ${cnt(j)}</button>`).join("")}</div>`;
+    h+=`<div class="card list">${b.map(x=>{const j=arJ(k,x),g={};(x.rels||[]).forEach(r=>g[r.type]=(g[r.type]||0)+1);
+      return `<button class="li ar-r" onclick="openItem('${k}','${esc(x.id)}')"><span class="ar-ic" style="--c:${ARC[j]}">${mi(IC[k])}</span><div class="grow"><b>${esc(x.nama)}</b><div class="meta"><small>${x.tgl?fd(x.tgl):"tanpa tanggal"}</small>${Object.keys(g).length?Object.keys(g).map(t=>`<span class="badge b-mu">${T[t]||esc(t)}${g[t]>1?" "+g[t]:""}</span>`).join(""):'<span class="badge chip-no">Belum terhubung</span>'}</div></div></button>`}).join("")}</div>`;
+    return h+`</div>`;
+  }
+  A.arm="";
+  const keys=Object.keys(fm).filter(x=>x!=="none").sort().reverse();if(fm.none)keys.push("none");
+  if(!keys.length)return h+`<div class="empty">Belum ada arsip.</div></div>`;
+  h+=`<div class="ar-h">Folder bulan</div><div class="df-gr">${keys.map((ym,i)=>{const ro=fm[ym],c={};ro.forEach(x=>{const j=arJ(k,x);c[j]=(c[j]||0)+1});
+    return `<button class="ar-fo df ${i===0?"sel":""}" onclick="dfMonth('${ym}')"><small>${ro.length} SURAT</small><b>${esc(dfLbl(ym))}</b><span class="dots">${Object.keys(c).map(j=>`<span title="${j}"><i class="dot" style="background:${ARC[j]}"></i>${c[j]}</span>`).join("")}</span></button>`}).join("")}</div>`;
+  return h+`</div>`;
+}
+pArsip=function(k){
+  if(k!=="arsip_surat"||A.q.trim())return _pArsip0(k);
+  if(A.sg.arsip_surat==="list")return _pArsip0(k).replace('<input type="search"',dfSegH("arsip_surat")+'<input type="search"');
+  return dfSurat(k);
+};
+pList=function(){
+  if(A.menu!=="dispo"){A.dof="";return _pList0()}
+  if(A.sg.dispo==="list")return _pList0().replace('<input type="search"',dfSegH("dispo")+'<input type="search"');
+  return dfDispo();
+};
 
 /* ---------- documentation ---------- */
 const dokHref=p=>{p=(p||"").trim();return !p?"":/^https?:\/\//i.test(p)?p:/^[a-z][a-z0-9+.-]*:/i.test(p)?"":"https://"+p};
