@@ -41,6 +41,8 @@ h2{font-size:15px;font-weight:700;margin:22px 4px 10px;letter-spacing:-.01em}
 .pill,.badge{display:inline-flex;align-items:center;gap:6px;min-height:25px;padding:2px 11px;border-radius:99px;font-size:11.5px;font-weight:700;line-height:1.2;white-space:nowrap;max-width:100%}
 .pill{--c:var(--ac);background:color-mix(in srgb,var(--c) 14%,#fff);color:color-mix(in srgb,var(--c) 70%,var(--tx))}
 .pill.st::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--c);flex:none}
+.pill.st:has(.st-ic)::before{display:none}
+.st-ic{width:1.2em;height:1.2em;flex:none;display:inline-block;vertical-align:middle}
 .b-err{background:#ffe7ea;color:#c23547}.b-warn{background:var(--orgs);color:var(--orgt)}.b-mu{background:var(--acs);color:#4a54c4}
 .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:9px}.meta .s{flex:0 0 100%;margin:0 0 2px}
 /* kpi */
@@ -321,8 +323,20 @@ const stOf=(k,r)=>ST(k).find(s=>s.n==r.status);
 const isDone=(k,r)=>{const s=stOf(k,r);return !!(s&&s.done)};
 const stCat=(k,n)=>{const f=ST(k).find(x=>x.n==n),g=/^(baru|not started|belum|ide$|draft|terjadwal)/i.test(n||"")?"new":/^(selesai|done|terbit|tayang|cancel|tidak approve)/i.test(n||"")?"done":"proc";
   if(f){if(f.done)return"done";if(f.cat==="new"||f.cat==="proc")return f.cat;return g==="done"?"proc":g}return g};
-const STC={new:"#e0a400",proc:"#5b67ea",done:"#1f9d55"};
-const pill=(k,r)=>r.status?`<span class="pill st" style="--c:${STC[stCat(k,r.status)]}">${esc(r.status)}</span>`:"";
+const STC={new:"#e0a400",proc:"#5b67ea",done:"#1f9d55",bad:"#ef5b6a"};
+const stCol=(k,n)=>/cancel|tidak approve/i.test(n||"")?STC.bad:STC[stCat(k,n)];
+function stIcon(k,n){
+  const s=(n||"").toLowerCase(),c=stCat(k,n),col=stCol(k,n),svg=b=>`<svg class="st-ic" viewBox="0 0 16 16" aria-hidden="true">${b}</svg>`;
+  if(/cancel|tidak approve/.test(s))return svg(`<circle cx="8" cy="8" r="7" fill="${col}"/><path d="M5.5 5.5l5 5M10.5 5.5l-5 5" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>`);
+  if(/waiting|menunggu|pending|approval/.test(s))return svg(`<circle cx="8" cy="8" r="7" fill="${col}"/><path d="M8 4.4V8l2.5 1.5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`);
+  if(/review|paraf|nodin/.test(s))return svg(`<path d="M7.1 2.4a1 1 0 011.8 0l5.4 9.6A1 1 0 0113.4 13.5H2.6a1 1 0 01-.9-1.5z" fill="${col}"/><path d="M8 6.2v3.3" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="11.5" r=".9" fill="#fff"/>`);
+  if(c=="new"||/baru|not started|belum|ide$|draft|terjadwal/.test(s))return svg(`<circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-dasharray="2.6 2.1" stroke-linecap="round"/>`);
+  if(c=="done")return svg(`<circle cx="8" cy="8" r="7" fill="${col}"/><path d="M4.8 8.2l2.1 2.1 4.3-4.4" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>`);
+  return svg(`<circle cx="8" cy="8" r="5.8" fill="none" stroke="${col}" stroke-width="1.6"/><path d="M8 8V4a4 4 0 11-3.5 6z" fill="${col}"/>`);
+}
+const pill=(k,r)=>r.status?`<span class="pill st" style="--c:${stCol(k,r.status)}">${stIcon(k,r.status)}${esc(r.status)}</span>`:"";
+const IC_LINK=(sz=15)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;display:inline-block;flex:none"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`;
+const IC_FILE=(sz=15)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;display:inline-block;flex:none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h4"/></svg>`;
 function due(k,r){
   const m=MENUS[k];if(m.nost||isDone(k,r))return null;
   const d=m.rng?(r.tgl2&&dd(r.tgl2)<0?r.tgl2:m.key(r)):m.key(r);const n=dd(d);if(n===null)return null;
@@ -348,9 +362,9 @@ function openItem(k,id){
   if(m.rng&&r.tgl1)kv.unshift(["Tanggal",dtxt(k,r)]);
   if(kv.length)h+=`<dl class="kv">${kv.map(([l,v])=>`<dt>${esc(l)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`;
   if(k==="rilis"){const rm=(A.data.MM.rilis_map||{})[r.id];if(rm){if((rm.isus||[]).length)h+=`<h2>Isu terkait di media</h2>`+rm.isus.map(x=>`<div class="card" style="padding:10px 12px">${esc(x)}</div>`).join("");if(rm.mitigasi)h+=`<h2>Catatan mitigasi</h2><div class="card pre">${esc(rm.mitigasi)}</div>`}}
-  (m.L||[]).forEach(([f,l])=>{const u=r[f];if(u&&/^https?:\/\//.test(u))h+=`<a class="lnk" href="${esc(u)}" target="_blank" rel="noopener">${esc(l)} ↗</a>`});
-  if(k==="dok"){const u=dokHref(r.link);if(u&&!/^https?:\/\//.test(r.link||""))h+=`<a class="lnk" href="${esc(u)}" target="_blank" rel="noopener">Buka dokumentasi ↗</a>`}
-  if(m.arsip){const f=(r.file||"").trim();h+=/^https?:\/\//.test(f)?`<a class="lnk" href="${esc(f)}" target="_blank" rel="noopener">Buka file ↗</a>`:`<div class="note">${f?"File: "+esc(f.split("/").pop())+"<br>Tersimpan di Mac/OneDrive, buka dari sana.":"Belum ada file."}</div>`}
+  (m.L||[]).forEach(([f,l])=>{const u=r[f];if(u&&/^https?:\/\//.test(u))h+=`<a class="lnk" href="${esc(u)}" target="_blank" rel="noopener">${IC_LINK(15)} ${esc(l)} ↗</a>`});
+  if(k==="dok"){const u=dokHref(r.link);if(u&&!/^https?:\/\//.test(r.link||""))h+=`<a class="lnk" href="${esc(u)}" target="_blank" rel="noopener">${IC_LINK(15)} Buka dokumentasi ↗</a>`}
+  if(m.arsip){const f=(r.file||"").trim();h+=/^https?:\/\//.test(f)?`<a class="lnk" href="${esc(f)}" target="_blank" rel="noopener">${IC_LINK(15)} Buka file ↗</a>`:`<div class="note" style="display:flex;align-items:flex-start;gap:8px">${f?IC_FILE(16)+"<span>File: "+esc(f.split("/").pop())+"<br>Tersimpan di Mac/OneDrive, buka dari sana.</span>":"Belum ada file."}</div>`}
   const rl=[];
   if(m.rel&&r[m.rel]){const o=byId("dispo",r[m.rel]);if(o)rl.push(["dispo",o,"Dispo terkait"])}
   if(k==="dispo")["task","pameran","rapat","konten"].forEach(kk=>(S()[kk]||[]).filter(x=>x.dispo===r.id).forEach(x=>rl.push([kk,x,MENUS[kk].t])));
