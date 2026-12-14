@@ -608,7 +608,7 @@ const searchBox=ph=>`<input type="search" aria-label="${ph}" placeholder="${ph}"
 const words=()=>A.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
 function hay(k,r){const rel=(r.rels||[]).map(x=>{const o=byId(x.type,x.id);return o?o.judul||o.perihal:""}),d=r[DK[k]]||"";
   return [...Object.values(r).map(v=>typeof v==="object"?JSON.stringify(v):v),...rel,fd(d),d?MXB[+d.slice(5,7)-1]:""].join(" ").toLowerCase()}
-function filtered(k){const w=words(),f=DK[k];return (S()[k]||[]).filter(r=>{const d=r[f]||"";if((A.fy&&d.slice(0,4)!==A.fy)||(A.fm&&d.slice(5,7)!==A.fm))return false;if(!w.length)return true;const t=hay(k,r);return w.every(x=>t.includes(x))})}
+function filtered(k){const w=words(),f=DK[k];return (S()[k]||[]).filter(r=>{const d=r[f]||"";if((A.fy&&(d.slice(0,4)||r.th||"")!==A.fy)||(A.fm&&d.slice(5,7)!==A.fm))return false;if(!w.length)return true;const t=hay(k,r);return w.every(x=>t.includes(x))})}
 function sortRows(k,list,def){const f=DK[k],d=r=>r[f]||"",n=r=>String(MENUS[k].ti(r)||"").toLowerCase(),so=A.so||def;
   return list.sort((x,y)=>{if(so==="az")return n(x).localeCompare(n(y));const a=d(x),b=d(y);if(!a||!b)return a?-1:b?1:0;return so==="old"?a.localeCompare(b):b.localeCompare(a)})}
 function filterRow(k){const ys=[...new Set((S()[k]||[]).map(x=>(x[DK[k]]||"").slice(0,4)).filter(Boolean).concat(["2026","2027"]))].sort();
@@ -755,8 +755,8 @@ const dokName=p=>{let h="";try{h=new URL(dokHref(p)).hostname.replace(/^www\./,"
 const mark=t=>{const w=words().map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));if(!w.length)return esc(t);return String(t||"").split(new RegExp("("+w.join("|")+")","i")).map((p,i)=>i%2?"<mark>"+esc(p)+"</mark>":esc(p)).join("")};
 function dokCopy(btn){const o=byId("dok",btn.dataset.id);if(o){RD_TXT=dokHref(o.link);rdCopy(btn)}}
 function pDok(){
-  const all=S().dok||[],list=sortRows("dok",filtered("dok"),"new");
-  let h=`<div class="wrap">${head("Documentation",all.length+" kegiatan, dokumentasi dari pihak eksternal",refBtn())}${banner()}${searchBox("Cari dokumentasi…")}${filterRow("dok")}`;
+  const all=S().dok||[],dj=A.dj||"Eksternal",J=o=>o.jenis||"Eksternal",list=sortRows("dok",filtered("dok").filter(o=>J(o)===dj),"new");
+  let h=`<div class="wrap">${head("Documentation",all.filter(o=>J(o)===dj).length+" kegiatan, dokumentasi "+(dj==="Internal"?"internal":"dari pihak eksternal"),refBtn())}${banner()}<div class="seg">${["Eksternal","Internal"].map(j=>`<button class="${j===dj?"on":""}" onclick="A.dj='${j}';A.mn=40;keep()">${j} (${all.filter(o=>J(o)===j).length})</button>`).join("")}</div>${searchBox("Cari dokumentasi…")}${filterRow("dok")}`;
   h+=list.length?list.slice(0,A.mn).map(o=>{const u=dokHref(o.link);return `<div class="card"><div onclick="openItem('dok','${esc(o.id)}')"><div class="t">${mark(o.judul)}</div><div class="s">${esc([o.tgl?fd(o.tgl):"tanpa tanggal",dokName(o.link)].filter(Boolean).join(" · "))}</div>${o.notes?`<div class="s">${mark(o.notes)}</div>`:""}</div>${u?`<div class="dk"><a href="${esc(u)}" target="_blank" rel="noopener">Buka link ↗</a><button data-id="${esc(o.id)}" onclick="dokCopy(this)">Salin link</button></div>`:""}</div>`}).join("")+moreBtn(list.length):'<div class="empty">Tidak ada dokumentasi yang cocok.</div>';
   return h+`</div>`;
 }
