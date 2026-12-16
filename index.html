@@ -260,6 +260,44 @@ html body .rstats .rt:nth-child(2)::before{background-image:url("data:image/svg+
 html body .rtot::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l9 5-9 5-9-5 9-5z'/%3E%3Cpath d='M3 13l9 5 9-5'/%3E%3C/svg%3E"),linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,.2))}
 html body .card.tap[onclick*="logout"]{color:#b8323f!important}
 html body .rbars .rb{min-height:34px;margin:2px 0}
+
+html body .kx{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+html body .kx-k{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html body .kx-c{background:#fff;border:1px solid var(--bd);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:5px;min-width:0}
+html body .kx-c.main{background:var(--grad);border:0;color:#fff;box-shadow:var(--gsh)}
+html body .kx-h{display:flex;align-items:center;gap:8px;font-weight:700;font-size:12.5px}
+html body .kx-i{width:28px;height:28px;border-radius:10px;display:grid;place-items:center;color:#fff;flex:none;font-style:normal}
+html body .kx-i svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html body .kx-c b{font-size:28px;font-weight:800;line-height:1;letter-spacing:-.03em}
+html body .kx-c small{color:var(--mu);font-size:11.5px;font-weight:600;line-height:1.3}
+html body .kx-c.main small{color:rgba(255,255,255,.9)}
+html body .kx-ch{background:var(--sf2);border-radius:18px;padding:12px 12px 10px}
+html body .kx-lg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;font-weight:600;color:var(--mu)}
+html body .kx-lg i,html body .kx-rp i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+html body .kx-plot{display:flex;align-items:flex-end;gap:4px;margin-top:6px}
+html body .kx-col{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;border:0;background:none;padding:0;font:inherit;color:inherit}
+html body .kx-v{font-size:11px;font-weight:800;min-height:1.2em}
+html body .kx-st{width:min(22px,85%);display:flex;flex-direction:column;border-radius:7px;overflow:hidden;background:var(--acs)}
+html body .kx-st i{display:block;min-height:3px}
+html body .kx-m{font-size:11px;color:var(--mu);font-weight:700}
+html body .kx-col.on .kx-m{color:var(--ac)}
+html body .kx-col.on .kx-st{box-shadow:0 0 0 2px var(--sf2),0 0 0 4px var(--ac)}
+html body .kx-col.top .kx-v{color:#9a5400}
+html body .kx-col.top .kx-v::before{content:"★";color:#f1b72b;margin-right:1px}
+html body .kx-n{margin:8px 0 0;color:var(--mu);font-size:12px}
+html body .kx-l{display:flex;flex-direction:column;gap:8px}
+html body .kx-r{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--bd);border-radius:16px;padding:11px 13px;font:inherit;color:inherit}
+html body .kx-r.on{border-color:var(--ac);background:var(--acs)}
+html body .kx-rt{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+html body .kx-rt b{font-size:15px}
+html body .kx-rt span{font-size:15px;font-weight:800;color:var(--ac)}
+html body .kx-rp{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px;font-size:12.5px;color:var(--mu);font-weight:600}
+html body .kx-rp b{color:var(--tx,#1b1d3a)}
+html body .kx-rp .z{opacity:.55}
+html body .kx-r small{display:block;margin-top:4px;color:var(--mu);font-size:12px}
+html body .kx-yr{display:flex;justify-content:space-between;gap:8px}
+html body .kx-yr button,html body .kx-back{min-height:38px;padding:0 16px;border-radius:99px;background:var(--acs);color:var(--ac);font:inherit;font-weight:700;font-size:13px;border:0}
+html body .kx-back{margin:0 0 12px}
 </style>
 </head>
 <body>
@@ -467,7 +505,7 @@ function kReport(){
   uq=(S().konten||[]).filter(k=>isDone("konten",k)&&(k.tgl||"").slice(0,7)==y+"-"+m).length;
   const tile=(n,x)=>{const [,i,col]=CHN.find(c=>c[0]===n);return `<button class="rt ${x}" style="--c:${col}" onclick="repPop('konten','${n}')"><span class="ti">${rsv(RI[i])}</span><b>${c[n]}</b><span class="rl">${n}</span></button>`};
   return `<div class="card rep"><div class="rh">Content Report</div>${repSel()}
-  <button class="rtot" onclick="repPop('konten','all')"><span class="rl">Total posting semua platform</span><b>${tot}</b><span class="rl">${uq} konten unik. ${dl>0?"Naik "+dl:dl<0?"Turun "+(-dl):"Sama"} dari bulan lalu.</span></button>
+  <button class="rtot" onclick="kMonPop()"><span class="rl">Total posting semua platform</span><b>${tot}</b><span class="rl">${uq} konten unik. ${dl>0?"Naik "+dl:dl<0?"Turun "+(-dl):"Sama"} dari bulan lalu.</span></button>
   <div class="rtiles">${tile("Instagram Post","")}${tile("Instagram Reels","")}${tile("Instagram Story","")}${tile("TikTok","t2")}${tile("YouTube","t2 lime")}</div>
   <div class="rbars">${CHN.map(([n,i,col])=>`<button class="rb" onclick="repPop('konten','${n}')"><span>${n}</span><div class="bar"><i style="width:${c[n]/mx*100}%;background:${col}"></i></div><b>${c[n]}</b></button>`).join("")}</div>
   <p class="rf">Angka dan total dihitung dari konten berstatus Tayang (publish date).</p></div>`}
@@ -499,6 +537,27 @@ function pubCal(){
     return `<button class="ag a${i}" onclick="openItem('${e.k}','${esc(e.r.id)}')"><div class="grow"><b>${esc(e.r.judul)}</b><small>${esc(pl)}${e.r.status?" · Status: "+esc(e.r.status):""}</small></div><span class="st2"><i class="dot" style="background:${e.done?"var(--ok)":"var(--org)"}"></i>${e.k==="rilis"?(e.done?"Terbit":"Belum"):(e.done?"Naik":"Belum")}</span></button>`}).join(""):'<div class="s">Tidak ada publikasi dijadwalkan di tanggal ini.</div>'}</div>`}
 
 let RPOP={type:"",key:""};
+/* ===== Rekap konten bulanan (klik "Total posting semua platform"), sama seperti di Mac ===== */
+let KMY="";
+function kMonPop(yy){
+  KMY=String(yy||KMY||A.ry);const y=KMY,IG=["Instagram Post","Instagram Reels","Instagram Story"];
+  const PL=[["ig","Instagram","#d62976","linear-gradient(135deg,#feda75,#fa7e1e 30%,#d62976 60%,#962fbf)"],["tt","TikTok","#0fa3b1","linear-gradient(135deg,#25f4ee,#0fa3b1 45%,#151b3f)"],["yt","YouTube","#ff3d3d","linear-gradient(135deg,#ff7a7a,#ff0000)"]];
+  const mk=(yr,i)=>{const c=ccount(yr,M2(i)),ig=IG.reduce((a,p)=>a+(c[p]||0),0);return{m:M2(i),nm:MXB[i],c,ig,tt:c["TikTok"]||0,yt:c["YouTube"]||0,tot:rsum(c)}};
+  const rows=MXB.map((_,i)=>mk(y,i)),prev=MXB.map((_,i)=>mk(String(+y-1),i)),sum=(a,k)=>a.reduce((t,r)=>t+r[k],0),sumP=p=>rows.reduce((a,r)=>a+(r.c[p]||0),0);
+  const T=sum(rows,"tot"),TP=sum(prev,"tot"),dl=T-TP,pct=n=>T?Math.round(n/T*100)+"%":"0%",best=rows.reduce((a,r)=>r.tot>a.tot?r:a,rows[0]),act=rows.filter(r=>r.tot).length;
+  const card=(cls,bg,icon,lbl,n,sub)=>`<div class="kx-c ${cls}"><div class="kx-h"><i class="kx-i" style="background:${bg}">${icon}</i><span>${lbl}</span></div><b>${n}</b><small>${sub}</small></div>`;
+  const cards=card("main","rgba(255,255,255,.2)",rsv('<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/>'),"Total "+y,T,(TP?(dl>0?"▲ "+dl:dl<0?"▼ "+(-dl):"Sama")+" dari "+(+y-1)+" · ":"")+act+" bulan aktif")
+    +card("",PL[0][3],rsv(RI.ig),"Instagram",sum(rows,"ig"),pct(sum(rows,"ig"))+" · "+IG.map(p=>p.replace("Instagram ","")+" "+sumP(p)).join(" · "))
+    +card("",PL[1][3],rsv(RI.tt),"TikTok",sum(rows,"tt"),pct(sum(rows,"tt"))+" dari total")
+    +card("",PL[2][3],rsv(RI.yt),"YouTube",sum(rows,"yt"),pct(sum(rows,"yt"))+" dari total");
+  const mx=Math.max(4,...rows.map(r=>r.tot)),H=130,cur=A.rm;
+  const cols=rows.map(r=>`<button type="button" class="kx-col${r.m===cur&&y===A.ry?" on":""}${r.m===best.m&&best.tot?" top":""}" ${r.tot?`onclick="kMonOpen('${y}','${r.m}')"`:"disabled"} aria-label="${esc(r.nm+" "+y+": "+r.tot+" posting")}"><span class="kx-v">${r.tot||""}</span><span class="kx-st" style="height:${Math.max(r.tot?6:3,r.tot/mx*H)}px">${r.tot?[["yt",r.yt],["tt",r.tt],["ig",r.ig]].filter(x=>x[1]).map(x=>`<i style="flex:${x[1]};background:${PL.find(p=>p[0]===x[0])[2]}"></i>`).join(""):""}</span><span class="kx-m">${r.nm.slice(0,1)}</span></button>`).join("");
+  const igDet=c=>IG.filter(p=>c[p]).map(p=>p.replace("Instagram ","")+" "+c[p]).join(" · ");
+  const list=rows.filter(r=>r.tot).reverse().map(r=>`<button type="button" class="kx-r${r.m===cur&&y===A.ry?" on":""}" onclick="kMonOpen('${y}','${r.m}')"><div class="kx-rt"><b>${r.nm}</b><span>${r.tot} posting</span></div><div class="kx-rp">${PL.map(p=>{const n=p[0]==="ig"?r.ig:p[0]==="tt"?r.tt:r.yt;return `<span class="${n?"":"z"}"><i style="background:${p[2]}"></i>${p[1]} <b>${n}</b></span>`}).join("")}</div>${r.ig?`<small>Instagram: ${igDet(r.c)}</small>`:""}</button>`).join("");
+  let h=`<div class="grab"></div><div class="sh-t">Rekap konten bulanan · ${y}</div><p class="rsub" style="margin-top:4px">${T?"Dari konten berstatus Tayang. Paling ramai: "+best.nm+" ("+best.tot+").":"Belum ada konten Tayang di tahun ini."}</p>`;
+  h+=`<div class="kx"><div class="kx-k">${cards}</div><div class="kx-ch"><div class="kx-lg">${PL.map(p=>`<span><i style="background:${p[2]}"></i>${p[1]}</span>`).join("")}</div><div class="kx-plot" style="height:${H+40}px">${cols}</div><p class="kx-n">Ketuk batang atau bulan di bawah untuk lihat daftar kontennya.</p></div>${list?`<div class="kx-l">${list}</div>`:""}<div class="kx-yr"><button type="button" onclick="kMonPop(${+y-1})">‹ ${+y-1}</button><button type="button" onclick="kMonPop(${+y+1})">${+y+1} ›</button></div></div>`;
+  $("#sheet").innerHTML=h;$("#sheet").scrollTop=0;$("#sbg").classList.add("on");$("#sheet").classList.add("on")}
+function kMonOpen(y,m){A.ry=y;A.rm=m;A.pd="";keep();repPop("konten","all");const g=$("#sheet .grab");if(g)g.insertAdjacentHTML("afterend",`<button type="button" class="kx-back" onclick="kMonPop('${y}')">← Rekap bulanan</button>`)}
 function repPop(type,key){
   RPOP={type,key};
   const y=A.ry,m=A.rm,ym=y+"-"+m,bln=MXB[+m-1]+" "+y,link=u=>/^https?:/i.test((u||"").trim())?u.trim():"";
