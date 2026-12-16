@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Workspace">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#f3f4f8">
+<meta name="theme-color" content="#dfe2f4">
 <meta name="color-scheme" content="light">
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest.webmanifest">
@@ -73,7 +73,7 @@ h2{font-size:15px;font-weight:700;margin:22px 4px 10px;letter-spacing:-.01em}
 .ct{flex:0 0 158px;text-align:left;border-radius:20px;padding:13px;background:var(--acs);display:flex;flex-direction:column;align-items:flex-start;gap:5px}
 .ct:nth-child(4n+2),.ct:nth-child(4n+3){background:var(--orgs)}.ct:nth-child(4n+4){background:var(--limes)}
 .ct b{font-size:12.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:33px}.ct small{font-size:12px;color:var(--mu)}.ct .pill{background:#fff}
-.sfr{display:flex;gap:8px;align-items:center;margin:0 0 12px}.sfr input{flex:1}.fbtn{position:relative;width:44px;height:44px;flex:none;border-radius:50%;background:var(--sf);box-shadow:var(--sh);display:grid;place-items:center;color:var(--tx)}.fbtn .mi{width:20px;height:20px}.fbtn.on{background:var(--ac);color:#fff}.fbtn i{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;border-radius:99px;background:var(--org);color:#fff;font-style:normal;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 4px}
+.sfr{display:flex;gap:8px;align-items:center;margin:0 0 12px}.sfr input{flex:1}.fbtn{position:relative;width:44px;height:44px;flex:none;border-radius:50%;background:var(--sf);box-shadow:var(--sh);display:grid;place-items:center;color:var(--tx)}.fbtn .mi{width:20px;height:20px}.fbtn.on{background:var(--ac);color:#fff}.fbtn i{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;border-radius:99px;background:var(--org);color:#fff;font-style:normal;font-size:12px;font-weight:800;display:grid;place-items:center;padding:0 4px}
 .fact{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 12px}.fact .chip{padding:6px 12px;font-size:12.5px}
 .fg{margin-top:16px}.fgt{font-size:12.5px;font-weight:800;color:var(--mu);text-transform:uppercase;letter-spacing:.04em;margin:0 0 8px}.fgo{display:flex;flex-wrap:wrap;gap:7px}.fgo .chip{box-shadow:none;background:var(--sf2);color:var(--tx)}.fgo .chip.on{background:var(--tx);color:#fff}
 .snip{font-size:13px;color:#3f4766;margin-top:6px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;white-space:pre-line}
@@ -199,6 +199,67 @@ mark{background:#ffe3b5;color:inherit;border-radius:3px}
 .hs .ar-fo.df{flex:0 0 158px}
 .df-back{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13.5px;color:var(--ac);margin:2px 0 12px}
 .df-h{margin-top:16px}
+</style>
+
+<style id="ui-perbaikan">
+/* =====================================================================
+   PERBAIKAN UI versi HP (Desember 2026). Disamakan dengan versi Mac (palet navy).
+   Hapus blok ini untuk kembali ke tampilan lama. Fungsi & teks tidak diubah.
+   ===================================================================== */
+/* 1. Palet navy + kontras teks */
+html:root{--bg:#dfe2f4;--sf2:#e9ebf8;--bd:#d3d7f0;--mu:#575e86;--ac:#2a348f;--ac2:#6a74dc;--acs:#e1e4f8;--orgt:#8a4a00;--orgs:#fff1d6;
+ --grad:linear-gradient(130deg,#232c7d,#4b57c4);--gsh:0 10px 20px -10px rgba(35,44,125,.55)}
+html body::after{background:var(--bg)}
+html body .tabs button{color:var(--mu)}
+html body .tabs button.on{color:#fff}
+html body .seg{background:var(--acs)}
+html body .lk{min-height:36px;display:inline-flex;align-items:center}
+html body .cal em{color:#9a5400}
+html body .cal button.sel{background:#a85600;box-shadow:0 8px 16px -4px rgba(168,86,0,.5)}
+html body .mk small,html body .rt .rl{font-size:12px}
+
+/* 2. Beranda: yang mendesak paling menonjol (sama dengan Mac) */
+html body .kpi.main{background:var(--sf);color:var(--tx);box-shadow:var(--sh)}
+html body .kpi.main span{color:var(--mu)}
+html body .kpi.main .ki{background:linear-gradient(145deg,color-mix(in srgb,var(--c,var(--ac)) 70%,#fff),var(--c,var(--ac)))}
+html body .kpi.bad{background:linear-gradient(135deg,#b32a37,#c73b48);color:#fff;box-shadow:0 10px 22px -10px rgba(179,42,55,.6)}
+html body .kpi.bad b,html body .kpi.bad span{color:#fff}
+html body .kpi.bad .ki{background:rgba(255,255,255,.2)}
+
+/* 3. Kartu report & Media Monitoring: ikon + label di atas, angka di bawah (seperti Media Monitoring di Mac) */
+html body :is(.mk,.rstats .rt,.rtiles .rt,.rtot){display:grid;grid-template-columns:30px minmax(0,1fr);grid-template-areas:"i l" "n n" "s s";column-gap:9px;row-gap:6px;align-items:center;justify-items:start;text-align:left;
+ background:var(--sf);color:var(--tx);box-shadow:var(--sh);border-radius:20px;padding:13px 14px}
+html body :is(.mk,.rstats .rt,.rtiles .rt,.rtot)>span:first-child,html body .mk>span{grid-area:l;font-size:12.5px;font-weight:700;line-height:1.25;color:inherit}
+html body :is(.mk,.rstats .rt,.rtiles .rt,.rtot)>b{grid-area:n;font-size:28px;line-height:1.05;font-weight:800;margin:0;color:inherit}
+html body .mk3 .mk>b,html body .rtiles .rt>b{font-size:23px}
+html body .mk>small,html body .rtot>.rl:last-of-type{grid-area:s;color:var(--mu);opacity:1;font-weight:600}
+html body .rtiles .rt{border:1px solid var(--bd);box-shadow:none}
+html body .rtiles .rt>.ti{grid-area:i;width:30px;height:30px;background:linear-gradient(150deg,color-mix(in srgb,var(--c) 65%,#fff),var(--c))}
+html body .rtiles .rt>.ti{grid-area:i!important}
+html body .rtiles .rt>.rl{grid-area:l!important}
+html body .rtiles .rt:not(.t2){grid-template-columns:minmax(0,1fr);grid-template-areas:"i" "l" "n";row-gap:7px;padding:12px}
+html body .rtiles .rt:not(.t2)>.rl{min-height:2.5em;display:flex;align-items:flex-start}
+html body .rtot>.rl:first-child{grid-area:l}
+html body .mk3 .mk{grid-template-columns:26px minmax(0,1fr);column-gap:7px;padding:11px 10px}
+html body .mk3 .mk::before{width:26px!important;height:26px!important;background-size:15px,auto!important}
+/* kartu utama: gradasi navy */
+html body :is(.mk.nv,.rstats .rt:first-child,.rtot){background:var(--grad);color:#fff;box-shadow:var(--gsh);border:0}
+html body :is(.mk.nv,.rstats .rt:first-child,.rtot) *{color:#fff!important}
+html body :is(.mk.nv,.rtot)>:is(small,.rl:last-of-type){color:rgba(255,255,255,.86)!important}
+/* ikon (CSS saja) */
+html body :is(.mk,.rstats .rt,.rtot)::before{content:"";grid-area:i;width:30px;height:30px;border-radius:10px;background-position:center;background-repeat:no-repeat;background-size:17px,auto}
+html body .mk.nv::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4h13v16H6a2 2 0 01-2-2z'/%3E%3Cpath d='M17 8h3v10a2 2 0 01-2 2M8 8h5M8 12h5M8 16h3'/%3E%3C/svg%3E"),linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,.2))}
+html body .mk.am::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E"),linear-gradient(150deg,color-mix(in srgb,#f1b72b 65%,#fff),#f1b72b)}
+html body .mk.po::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 17l6-6 4 4 8-8'/%3E%3Cpath d='M15 7h6v6'/%3E%3C/svg%3E"),linear-gradient(150deg,color-mix(in srgb,#2db57a 65%,#fff),#2db57a)}
+html body .mk.ne::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E"),linear-gradient(150deg,color-mix(in srgb,#8a90b8 65%,#fff),#8a90b8)}
+html body .mk.ng::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l10 18H2z'/%3E%3Cpath d='M12 10v4M12 17.5v.5'/%3E%3C/svg%3E"),linear-gradient(150deg,color-mix(in srgb,#e5666b 65%,#fff),#e5666b)}
+html body .mk.po>small{color:#14724a}
+html body .mk.ng>small{color:#a3202d}
+html body .rstats .rt:first-child::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='17' rx='3'/%3E%3Cpath d='M16 2v4M8 2v4M3 10h18'/%3E%3C/svg%3E"),linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,.2))}
+html body .rstats .rt:nth-child(2)::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20V10M10 20V4M16 20v-7M22 20H2'/%3E%3C/svg%3E"),linear-gradient(150deg,color-mix(in srgb,#f1b72b 65%,#fff),#f1b72b)}
+html body .rtot::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l9 5-9 5-9-5 9-5z'/%3E%3Cpath d='M3 13l9 5 9-5'/%3E%3C/svg%3E"),linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,.2))}
+html body .card.tap[onclick*="logout"]{color:#b8323f!important}
+html body .rbars .rb{min-height:34px;margin:2px 0}
 </style>
 </head>
 <body>
