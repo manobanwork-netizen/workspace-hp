@@ -300,6 +300,22 @@ html body .kx-rt span small{display:block;text-align:right;font-size:12px;font-w
 html body .kx-yr{display:flex;justify-content:space-between;gap:8px}
 html body .kx-yr button,html body .kx-back{min-height:38px;padding:0 16px;border-radius:99px;background:var(--acs);color:var(--ac);font:inherit;font-weight:700;font-size:13px;border:0}
 html body .kx-back{margin:0 0 12px}
+/* 4. Media Monitoring: ringkasan per isu & per bulan */
+html body button.mk{width:100%}
+html body .mp-b{width:100%;justify-content:center;min-height:42px;margin:10px 0 12px;background:var(--sf);color:var(--ac);box-shadow:var(--sh)}
+html body .mp-tn{margin:0 0 12px;gap:5px}
+html body .mp-tn .chip{flex:1 1 auto;padding:9px 6px;font-size:12px}
+html body .mp-s{color:var(--tx);line-height:1.55;font-size:13px}
+html body .mp-q{width:100%;margin:10px 0 12px;background:var(--sf2);box-shadow:none;font-size:16px}
+html body .mp-d p{margin:4px 0 6px;font-size:13px;line-height:1.55}
+html body .mp-a{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-top:1px solid var(--bd);color:inherit;text-decoration:none}
+html body .mp-a b{display:block;font-size:13px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+html body .mp-a small{display:block;margin-top:2px;font-size:12px;color:var(--mu)}
+html body .mp-a .grow{min-width:0;flex:1}
+html body .mp-t{flex:none;display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--mu)}
+html body .mp-m{display:block;margin:10px auto;background:var(--acs);color:var(--ac);box-shadow:none;min-height:38px}
+html body #mp-l summary .badge{align-self:flex-start;flex:none}
+html body #mp-l summary>span:first-child{min-width:0;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -956,8 +972,9 @@ function pMedia(){
   const sel=(k,first,opts)=>`<select aria-label="${first}" onchange="mxSet('${k}',this.value)"><option value="">${first}</option>${opts.map(([v,l])=>`<option value="${v}" ${String(v)===String(f[k])?"selected":""}>${l}</option>`).join("")}</select>`;
   h+=`<div class="fl f4">${sel("y","Semua tahun",u(all,"_y").reverse().map(v=>[v,v]))}${sel("q","Semua triwulan",u(a1,"_q").map(v=>[v,"Triwulan "+MXR[v-1]]))}${sel("b","Semua bulan",u(a2,"_m").map(v=>[v,MXB[v-1]]))}${sel("w","Semua minggu",u(a3,"_w").map(v=>[v,"Minggu "+MXR[v-1]]))}</div>`;
   if(!t)return h+`<div class="empty card">Tidak ada data untuk periode ini.</div></div>`;
-  const card=(cls,l,n,s)=>`<div class="mk ${cls}"><span>${l}</span><b>${n}</b><small>${s}</small></div>`;
-  h+=`<div class="mk2">${card("nv","Total Pemberitaan",t,new Set(rs.map(r=>r.Isu).filter(Boolean)).size+" isu")}${card("am","Media Terpantau",md,md?(t/md).toFixed(1).replace(".",",")+" berita/media":"–")}</div><div class="mk3">${card("po","Positif",c.Positive,mxP(mxPct(c.Positive,t)))}${card("ne","Netral",c.Neutral,mxP(mxPct(c.Neutral,t)))}${card("ng","Negatif",c.Negative,mxP(mxPct(c.Negative,t)))}</div>`;
+  const card=(cls,l,n,s,tn)=>{const g=tn==null?"div":"button";return `<${g} class="mk ${cls}"${tn==null?"":` type="button" onclick="mmPop('${tn}')"`}><span>${l}</span><b>${n}</b><small>${s}</small></${g}>`};
+  h+=`<div class="mk2">${card("nv","Total Pemberitaan",t,new Set(rs.map(r=>r.Isu).filter(Boolean)).size+" isu","")}${card("am","Media Terpantau",md,md?(t/md).toFixed(1).replace(".",",")+" berita/media":"–")}</div><div class="mk3">${card("po","Positif",c.Positive,mxP(mxPct(c.Positive,t)),"Positive")}${card("ne","Netral",c.Neutral,mxP(mxPct(c.Neutral,t)),"Neutral")}${card("ng","Negatif",c.Negative,mxP(mxPct(c.Negative,t)),"Negative")}</div>`;
+  h+=`<button type="button" class="qa mp-b" onclick="mmPop('','bulan')">${IC_CAL} Ringkasan bulanan</button>`;
   h+=`<div class="bar">${MXT.map(k=>c[k]?`<i style="width:${c[k]/t*100}%;background:${MXC[k]}"></i>`:"").join("")}</div>`;
   const nt=t-c.Positive-c.Neutral-c.Negative;if(nt)h+=`<p class="rf">${nt} berita belum memiliki Tone.</p>`;
   const M=A.data.MM||{},ai=(M.ai||{})[L],auto=mxNarr(rs);
@@ -980,6 +997,57 @@ function pMedia(){
   h+=`<h2>Berita terbaru</h2>`+rows.slice(0,n).map((r,i)=>`<button class="card tap" onclick="openNews(${i})"><div class="row" style="align-items:flex-start"><i class="dot" style="background:${MXC[r.Tone]||MXC.X};margin-top:6px"></i><div class="grow"><div class="t">${esc(r.Title)}</div><div class="s">${esc(r["Media Name"])} · ${fd(r.Date)}${r.Isu?" · "+esc(r.Isu):""}</div></div></div></button>`).join("")+moreBtn(rows.length);
   window._news=rows;return h+`</div>`;
 }
+/* ---- ringkasan berita per isu & per bulan (ketuk kartu Media Monitoring), aturan hitung sama dengan index.html ---- */
+const MMTN=[["","Semua"],["Positive","Positif"],["Neutral","Netral"],["Negative","Negatif"]];
+let MMP={t:"",tab:"isu",m:"",q:"",n:20},MMG=[];
+const mmMK=r=>r._m&&r._y?r._y+"-"+M2(r._m-1):"",mmML=k=>MXB[+k.slice(5)-1]+" "+k.slice(0,4);
+const mmTone=rs=>MMP.t?rs.filter(r=>r.Tone===MMP.t):rs,mmLst=(a,n)=>a.slice(0,n).map(x=>x[0]+" ("+x[1]+")").join(", ");
+const mmTn=c=>MXT.filter(k=>c[k]).map(k=>MXTL[k].toLowerCase()+" "+c[k]).join(", ");
+function mmPop(t,tab){MMP={t:t||"",tab:tab||"isu",m:"",q:"",n:20};mmDraw()}
+function mmSet(o){Object.assign(MMP,{q:"",n:20},o);mmDraw()}
+function mmGrp(rs){const m=new Map();
+  rs.forEach(r=>{const i=mxN(r.Isu),t=mxN(r.Title)||"(tanpa judul)",k=i?"i|"+i:"t|"+t.toLowerCase().replace(/\s+/g," ");let o=m.get(k);if(!o)m.set(k,o={n:i||t,a:[]});o.a.push(r)});
+  const o=[...m.values()];o.forEach(g=>g.a.sort((x,y)=>(y.Date||"").localeCompare(x.Date||"")));
+  return o.sort((x,y)=>y.a.length-x.a.length||(y.a[0].Date||"").localeCompare(x.a[0].Date||""))}
+function mmRg(a){const d=a.map(r=>r.Date).filter(Boolean).sort();return !d.length?"tanggal belum diisi":d[0]===d[d.length-1]?fd(d[0]):fd(d[0])+" sampai "+fd(d[d.length-1])}
+function mmIsuTx(g){const md=mxTop(mxCnt(g.a,r=>r["Media Name"]),99),sp=mxTop(mxCnt(g.a.flatMap(r=>[...new Set([r["Spokeperson 1"],r["Spokeperson 2"]].flatMap(mxSpSplit))].filter(x=>!MXNUL.test(mxSpNorm(x)))),x=>x),3),tn=mmTn(mxT3(g.a));
+  return "Diberitakan "+g.a.length+" kali oleh "+md.length+" media, "+mmRg(g.a)+"."+(MMP.t||!tn?"":" Sentimen: "+tn+".")+(md.length?" Media terbanyak: "+mmLst(md,3)+".":"")+(sp.length?" Narasumber: "+sp.map(x=>x[0]).join(", ")+".":"")}
+function mmSumTx(all,rs,gs,lbl){
+  const t=all.length,c=mxT3(all),n=rs.length;if(lbl==="Semua Periode")lbl="semua periode";
+  if(!n)return "Tidak ada berita"+(MMP.t?" "+MXTL[MMP.t].toLowerCase():"")+" pada "+lbl+".";
+  let s=MMP.t?"Pada "+lbl+" terdapat "+n+" berita "+MXTL[MMP.t].toLowerCase()+", "+mxP(mxPct(n,t))+" dari "+t+" pemberitaan.":"Pada "+lbl+" terdapat "+t+" pemberitaan: "+MXT.map(k=>MXTL[k].toLowerCase()+" "+c[k]+" ("+mxP(mxPct(c[k],t))+")").join(", ")+".";
+  if(MMP.m){const y=+MMP.m.slice(0,4),m=+MMP.m.slice(5),p=m===1?(y-1)+"-12":y+"-"+M2(m-2),pn=mmTone((mxRows()||[]).filter(r=>mmMK(r)===p)).length;
+    if(pn&&MMP.m!==TD.slice(0,7))s+=n===pn?" Jumlahnya sama dengan "+mmML(p)+".":" "+(n>pn?"Naik ":"Turun ")+Math.abs(n-pn)+" berita dari "+mmML(p)+" ("+pn+")."}
+  s+=" Terbanyak membahas "+gs.slice(0,3).map(g=>g.n+" ("+g.a.length+" berita)").join("; ")+".";
+  if(!MMP.t&&c.Negative){const g=mmGrp(all.filter(r=>r.Tone==="Negative"))[0];s+=" Berita negatif terbanyak: "+g.n+" ("+g.a.length+" berita)."}
+  return s+" Media paling aktif: "+(mmLst(mxTop(mxCnt(rs,r=>r["Media Name"]),3),3)||"-")+"."}
+function mmDraw(){
+  if(A.sheet===null)loadSheet();
+  const bln=MMP.tab==="bulan",f=MX.f,src=mxRows()||[],all=MMP.m?src.filter(r=>mmMK(r)===MMP.m):bln?mxF(src,{y:f.y,q:f.q,b:"",w:""}):mxF(src),rs=mmTone(all),c=mxT3(all);
+  const lbl=MMP.m?mmML(MMP.m):bln?((f.q?"Triwulan "+MXR[f.q-1]+" ":"")+(f.y||"")).trim()||"Semua Periode":mxLbl();
+  const b=bln?mmBulan(all,rs):mmIsuV(all,rs,lbl);
+  showSheet(`<div class="grab"></div>${MMP.m?`<button type="button" class="kx-back" onclick="mmSet({tab:'bulan',m:''})">← Semua bulan</button>`:""}<div class="sh-t">${bln?"Ringkasan bulanan":"Ringkasan berita"}${MMP.t?" "+MXTL[MMP.t].toLowerCase():""} · ${lbl}</div><p class="rsub" style="margin-top:4px">${esc(b.sub)}</p>
+  <div class="seg">${[["isu","Per isu"],["bulan","Per bulan"]].map(([v,n])=>`<button type="button" class="${v===MMP.tab?"on":""}" aria-pressed="${v===MMP.tab}" onclick="mmSet({tab:'${v}',m:''})">${n}</button>`).join("")}</div>
+  <div class="fgo mp-tn">${MMTN.map(([v,n])=>`<button type="button" class="chip ${v===MMP.t?"on":""}" aria-pressed="${v===MMP.t}" onclick="mmSet({t:'${v}'})">${n} ${v?c[v]:all.length}</button>`).join("")}</div>${b.h}`);
+  if(!bln)mmList()}
+function mmIsuV(all,rs,lbl){
+  const gs=mmGrp(rs),tx=mmSumTx(all,rs,gs,lbl);MMP.gs=gs;CP_TXT=tx+"\n\n"+gs.slice(0,10).map((g,i)=>(i+1)+". "+g.n+" ("+g.a.length+" berita)").join("\n");
+  return{sub:rs.length+" berita dalam "+gs.length+" kelompok. Isu yang kosong memakai judul beritanya.",h:`<div class="note mp-s">${esc(tx)}</div>`+(rs.length?`<div class="qas"><button type="button" class="qa pri" onclick="copyTxt(this,CP_TXT)">${IC_COPY} Salin ringkasan</button></div><input type="search" class="mp-q" aria-label="Cari isu atau judul berita" placeholder="Cari isu atau judul berita…" autocomplete="off" oninput="MMP.q=this.value;MMP.n=20;mmList()"><div id="mp-l"></div>`:"")}}
+function mmList(){
+  const el=$("#mp-l");if(!el)return;const q=MMP.q.trim().toLowerCase();MMG=q?MMP.gs.filter(g=>g.n.toLowerCase().includes(q)||g.a.some(r=>r.Title.toLowerCase().includes(q))):MMP.gs;
+  el.innerHTML=MMG.length?`<div class="card">${MMG.slice(0,MMP.n).map((g,i)=>{const tn=mmTn(mxT3(g.a));return `<details class="exp" ontoggle="mmTog(this,${i})"><summary><span><b>${esc(g.n)}</b><div class="s">${esc(mmRg(g.a))}${MMP.t||!tn?"":" · "+tn}</div></span><span class="badge b-mu">${g.a.length} berita</span></summary><div class="mp-d"></div></details>`}).join("")}</div>`+(MMG.length>MMP.n?`<button type="button" class="chip mp-m" onclick="MMP.n+=40;mmList()">Tampilkan lebih banyak (${MMG.length-MMP.n})</button>`:""):'<div class="empty">Tidak ada isu atau judul yang cocok.</div>'}
+function mmTog(d,i,full){
+  const el=d.querySelector(".mp-d");if(!d.open||(el.innerHTML&&!full))return;const g=MMG[i],n=full?g.a.length:8;
+  el.innerHTML=`<p>${esc(mmIsuTx(g))}</p>`+g.a.slice(0,n).map(r=>{const u=url(r.Source),h=`<div class="grow"><b>${esc(r.Title||"(tanpa judul)")}</b><small>${esc(r["Media Name"]||"media tidak diketahui")} · ${r.Date?fd(r.Date):"tanggal belum diisi"}${u?"":" · link belum ada"}</small></div>${r.Tone&&!MMP.t?`<span class="mp-t"><i class="dot" style="background:${MXC[r.Tone]}"></i>${MXTL[r.Tone]}</span>`:""}`;return u?`<a class="mp-a" href="${esc(u)}" target="_blank" rel="noopener">${h}</a>`:`<div class="mp-a">${h}</div>`}).join("")+(g.a.length>n?`<button type="button" class="chip mp-m" onclick="mmTog(this.closest('details'),${i},1)">Tampilkan semua ${g.a.length} berita</button>`:"")}
+function mmBulan(all,rs){
+  const mp=new Map(),ks=MMP.t?[MMP.t]:MXT;all.forEach(r=>{const k=mmMK(r);if(k)(mp.get(k)||mp.set(k,[]).get(k)).push(r)});
+  const ms=[...mp].sort((a,b)=>a[0].localeCompare(b[0])).map(([k,a])=>{const x=mmTone(a);return{k,l:mmML(k),c:mxT3(x),T:a.length,n:x.length,g:mmGrp(x)[0]}}),best=ms.reduce((a,r)=>!a||r.n>a.n?r:a,null);
+  if(!best||!best.n)return{sub:"Belum ada data pada periode ini.",h:'<div class="empty">Belum ada data pada periode ini.</div>'};
+  const multi=new Set(ms.map(r=>r.k.slice(0,4))).size>1,mx=Math.max(1,...ms.map(r=>r.n)),H=130,go=r=>r.n?`onclick="mmSet({tab:'isu',m:'${r.k}'})"`:"disabled",no=rs.filter(r=>!mmMK(r)).length;
+  CP_TXT=ms.filter(r=>r.n).map(r=>r.l+": "+r.n+" berita"+(MMP.t?" "+MXTL[MMP.t].toLowerCase():" ("+mmTn(r.c)+")")+". Terbanyak membahas "+r.g.n+" ("+r.g.a.length+" berita).").join("\n");
+  const cols=ms.map(r=>`<button type="button" class="kx-col" ${go(r)} aria-label="${r.l}: ${r.n} berita"><span class="kx-v">${r.n||""}</span><span class="kx-st" style="height:${Math.max(3,r.n/mx*H)}px">${ks.slice().reverse().filter(k=>r.c[k]).map(k=>`<i style="flex:${r.c[k]};background:${MXC[k]}"></i>`).join("")}</span><span class="kx-m">${ms.length>8?r.l.slice(0,1):r.l.slice(0,3)}${multi&&ms.length<=8?" "+r.k.slice(2,4):""}</span></button>`).join("");
+  const list=ms.slice().reverse().map(r=>`<button type="button" class="kx-r" ${go(r)}><div class="kx-rt"><b>${r.l}</b><span>${r.n} berita${MMP.t?`<small>${mxP(mxPct(r.n,r.T))} dari bulan itu</small>`:""}</span></div>${MMP.t?"":`<div class="kx-rp">${MXT.map(k=>`<span class="${r.c[k]?"":"z"}"><i style="background:${MXC[k]}"></i>${MXTL[k]} <b>${r.c[k]}</b></span>`).join("")}</div>`}${r.g?`<small>Isu terbanyak: ${esc(r.g.n)} (${r.g.a.length})</small>`:""}</button>`).join("");
+  return{sub:rs.length+" berita dalam "+ms.length+" bulan. Paling ramai: "+best.l+" ("+best.n+" berita)."+(no?" "+no+" berita tanpa bulan tidak ditampilkan.":""),h:`<div class="kx"><div class="kx-ch"><div class="kx-lg">${ks.map(k=>`<span><i style="background:${MXC[k]}"></i>${MXTL[k]}</span>`).join("")}</div><div class="kx-plot" style="height:${H+40}px">${cols}</div><p class="kx-n">Ketuk bulan untuk lihat ringkasan dan daftar isunya.</p></div><div class="qas" style="margin:0"><button type="button" class="qa pri" onclick="copyTxt(this,CP_TXT)">${IC_COPY} Salin ringkasan</button></div><div class="kx-l">${list}</div></div>`}}
 function openNews(i){
   const r=(window._news||[])[i];if(!r)return;let h=`<div class="grab"></div><div class="s" style="margin:0 0 4px">${mi(IC.rilis)} ${esc(r["Media Name"])}</div><div class="sh-t">${esc(r.Title)}</div>`;
   h+=`<div class="row" style="margin-top:10px"><span class="pill" style="--c:${MXC[r.Tone]||MXC.X}">${esc(MXTL[r.Tone]||"Tanpa tone")}</span></div>`;
