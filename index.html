@@ -431,6 +431,7 @@ const S=()=>(A.data&&A.data.S)||{};
 const ST=k=>((A.data&&A.data.CFG&&A.data.CFG.st)||{})[k]||[];
 const stOf=(k,r)=>ST(k).find(s=>s.n==r.status);
 const isDone=(k,r)=>{const s=stOf(k,r);return !!(s&&s.done)};
+const batal=r=>/cancel|batal|tidak approve|tidak tayang|gagal tayang/i.test((r&&r.status)||""),terbitM=(k,r)=>isDone(k,r)&&!batal(r); /* Cancel bukan terbit/tayang */
 const stCat=(k,n)=>{const f=ST(k).find(x=>x.n==n),g=/^(baru|not started|belum|ide$|draft|terjadwal)/i.test(n||"")?"new":/^(selesai|done|terbit|tayang|cancel|tidak approve)/i.test(n||"")?"done":"proc";
   if(f){if(f.done)return"done";if(f.cat==="new"||f.cat==="proc")return f.cat;return g==="done"?"proc":g}return g};
 const STC={new:"#e0a400",proc:"#5b67ea",done:"#1f9d55",bad:"#ef5b6a"};
@@ -497,14 +498,14 @@ const CHN=[["Instagram Post","ig","#f4a64a","IGP"],["Instagram Story","ig","#ee6
 const RI={ig:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/>',tt:'<path d="M14 3v10.5a3.5 3.5 0 11-3.5-3.5M14 3c.3 2.4 1.9 4 4.5 4.2"/>',yt:'<rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5l5 2.5-5 2.5z"/>',rilis:'<path d="M4 5h13v14H6a2 2 0 01-2-2zM17 9h3v8a2 2 0 01-2 2M8 9h5M8 13h5"/>'};
 const rsv=p=>`<svg viewBox="0 0 24 24">${p}</svg>`,M2=i=>String(i+1).padStart(2,"0");
 A.ry=TD.slice(0,4);A.pd="";A.sg={konten:"list",rilis:"list"};A.fy="";A.fm="";A.so="";A.arm="";A.arj="";A.ark="";A.mn=15;A.rm=TD.slice(5,7);A.cm=TD.slice(0,7);A.cd=TD;
-const ccount=(y,m)=>{const r={};CHN.forEach(c=>r[c[0]]=0);(S().konten||[]).forEach(k=>{if(isDone("konten",k)&&(k.tgl||"").slice(0,7)==y+"-"+m)[].concat(k.platform||[]).forEach(p=>{if(p in r)r[p]+=(k.qty&&k.qty[p])||1})});return r};
+const ccount=(y,m)=>{const r={};CHN.forEach(c=>r[c[0]]=0);(S().konten||[]).forEach(k=>{if(terbitM("konten",k)&&(k.tgl||"").slice(0,7)==y+"-"+m)[].concat(k.platform||[]).forEach(p=>{if(p in r)r[p]+=(k.qty&&k.qty[p])||1})});return r};
 const rsum=o=>Object.values(o).reduce((a,b)=>a+b,0);
-const rilisYr=y=>(S().rilis||[]).filter(l=>isDone("rilis",l)&&(l.tgl||"").slice(0,4)==y);
+const rilisYr=y=>(S().rilis||[]).filter(l=>terbitM("rilis",l)&&(l.tgl||"").slice(0,4)==y);
 function repSel(){const ys=[...new Set(["2026","2027",A.ry])].sort();
   return `<div class="rsel"><select aria-label="Bulan" onchange="A.rm=this.value;A.pd='';keep()">${MXB.map((m,i)=>`<option value="${M2(i)}" ${M2(i)==A.rm?"selected":""}>${m}</option>`).join("")}</select><select aria-label="Tahun" onchange="A.ry=this.value;A.pd='';keep()">${ys.map(y=>`<option ${y==A.ry?"selected":""}>${y}</option>`).join("")}</select></div>`}
 function kReport(){
   const y=A.ry,m=A.rm,c=ccount(y,m),pm=m==="01"?["12",String(y-1)]:[M2(+m-2),y],p=ccount(pm[1],pm[0]),tot=rsum(c),dl=tot-rsum(p),mx=Math.max(1,...Object.values(c)),
-  uq=(S().konten||[]).filter(k=>isDone("konten",k)&&(k.tgl||"").slice(0,7)==y+"-"+m).length;
+  uq=(S().konten||[]).filter(k=>terbitM("konten",k)&&(k.tgl||"").slice(0,7)==y+"-"+m).length;
   const tile=(n,x)=>{const [,i,col]=CHN.find(c=>c[0]===n);return `<button class="rt ${x}" style="--c:${col}" onclick="repPop('konten','${n}')"><span class="ti">${rsv(RI[i])}</span><b>${c[n]}</b><span class="rl">${n}</span></button>`};
   return `<div class="card rep"><div class="rh">Content Report</div>${repSel()}
   <button class="rtot" onclick="kMonPop()"><span class="rl">Total posting semua platform</span><b>${tot}</b><span class="rl">${uq} konten unik. ${dl>0?"Naik "+dl:dl<0?"Turun "+(-dl):"Sama"} dari bulan lalu.</span></button>
@@ -520,7 +521,7 @@ function rReport(){
 
 /* ---------- Kalender Publikasi (konten medsos + rilis), sama dengan di Mac ---------- */
 const CCP={"Instagram Post":"IGP","Instagram Story":"IGS","Instagram Reels":"Reels","TikTok":"TikTok","YouTube":"YT"},HARI=["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
-function pubMap(ym){const by={},add=(k,r)=>{if((r.tgl||"").slice(0,7)===ym)(by[r.tgl]=by[r.tgl]||[]).push({k,r,done:isDone(k,r)})};(S().konten||[]).forEach(r=>add("konten",r));(S().rilis||[]).forEach(r=>add("rilis",r));return by}
+function pubMap(ym){const by={},add=(k,r)=>{if((r.tgl||"").slice(0,7)===ym&&!batal(r))(by[r.tgl]=by[r.tgl]||[]).push({k,r,done:isDone(k,r)})};(S().konten||[]).forEach(r=>add("konten",r));(S().rilis||[]).forEach(r=>add("rilis",r));return by}
 const keep=()=>{window._keep=1;render()};
 function pmv(n){const x=new Date(+A.ry,+A.rm-1+n,1);A.ry=String(x.getFullYear());A.rm=M2(x.getMonth());A.pd="";keep()}
 function pday(d){A.pd=d;keep()}
@@ -544,7 +545,7 @@ let KMY="";
 function kMonPop(yy){
   KMY=String(yy||KMY||A.ry);const y=KMY,IG=["Instagram Post","Instagram Reels","Instagram Story"];
   const PL=[["ig","Instagram","#d62976","linear-gradient(135deg,#feda75,#fa7e1e 30%,#d62976 60%,#962fbf)"],["tt","TikTok","#0fa3b1","linear-gradient(135deg,#25f4ee,#0fa3b1 45%,#151b3f)"],["yt","YouTube","#ff3d3d","linear-gradient(135deg,#ff7a7a,#ff0000)"]];
-  const mk=(yr,i)=>{const c=ccount(yr,M2(i)),ig=IG.reduce((a,p)=>a+(c[p]||0),0);return{m:M2(i),nm:MXB[i],c,ig,tt:c["TikTok"]||0,yt:c["YouTube"]||0,tot:rsum(c),uq:(S().konten||[]).filter(k=>isDone("konten",k)&&!/^(cancel|batal)/i.test(k.status||"")&&(k.tgl||"").slice(0,7)==yr+"-"+M2(i)&&[].concat(k.platform||[]).some(p=>p in c)).length}};
+  const mk=(yr,i)=>{const c=ccount(yr,M2(i)),ig=IG.reduce((a,p)=>a+(c[p]||0),0);return{m:M2(i),nm:MXB[i],c,ig,tt:c["TikTok"]||0,yt:c["YouTube"]||0,tot:rsum(c),uq:(S().konten||[]).filter(k=>terbitM("konten",k)&&!/^(cancel|batal)/i.test(k.status||"")&&(k.tgl||"").slice(0,7)==yr+"-"+M2(i)&&[].concat(k.platform||[]).some(p=>p in c)).length}};
   const rows=MXB.map((_,i)=>mk(y,i)),prev=MXB.map((_,i)=>mk(String(+y-1),i)),sum=(a,k)=>a.reduce((t,r)=>t+r[k],0),sumP=p=>rows.reduce((a,r)=>a+(r.c[p]||0),0);
   const T=sum(rows,"tot"),TP=sum(prev,"tot"),dl=T-TP,pct=n=>T?Math.round(n/T*100)+"%":"0%",best=rows.reduce((a,r)=>r.tot>a.tot?r:a,rows[0]),act=rows.filter(r=>r.tot).length;
   const card=(cls,bg,icon,lbl,n,sub)=>`<div class="kx-c ${cls}"><div class="kx-h"><i class="kx-i" style="background:${bg}">${icon}</i><span>${lbl}</span></div><b>${n}</b><small>${sub}</small></div>`;
@@ -569,7 +570,7 @@ function repPop(type,key){
     title=key==="m"?"Rilis terbit "+bln:"Rilis terbit tahun "+y;sub=rs.length+" rilis berstatus Terbit";
     rows=rs.map(l=>({id:l.id,det:1,judul:l.judul,tgl:l.tgl,jml:+l.cov?l.cov+" berita":"",url:link(l.pub),tag:"Detail",col:"#4a3f98"}));
   }else{
-    const it=[];(S().konten||[]).forEach(k=>{if(!isDone("konten",k)||(k.tgl||"").slice(0,7)!==ym)return;[].concat(k.platform||[]).forEach(p=>{const c=CHN.find(x=>x[0]===p);if(!c||(key!=="all"&&key!==p))return;it.push({judul:k.judul,tgl:k.tgl,n:(k.qty&&k.qty[p])||1,url:link(k.pub),tag:c[3],col:c[2]})})});
+    const it=[];(S().konten||[]).forEach(k=>{if(!terbitM("konten",k)||(k.tgl||"").slice(0,7)!==ym)return;[].concat(k.platform||[]).forEach(p=>{const c=CHN.find(x=>x[0]===p);if(!c||(key!=="all"&&key!==p))return;it.push({judul:k.judul,tgl:k.tgl,n:(k.qty&&k.qty[p])||1,url:link(k.pub),tag:c[3],col:c[2]})})});
     it.sort((a,b)=>(b.tgl||"").localeCompare(a.tgl||""));const tot=it.reduce((s,x)=>s+x.n,0);
     title=(key==="all"?"Semua platform":key)+" · "+bln;sub=tot+" posting, "+it.length+" entri konten berstatus Tayang";
     rows=it.map(x=>({judul:x.judul,tgl:x.tgl,jml:x.n+" posting",url:x.url,tag:x.tag,col:x.col}));
@@ -617,8 +618,8 @@ const url=u=>/^https?:\/\//i.test(String(u||"").trim())?String(u).trim():"";
 function summary(k,r){
   const L=[],add=(l,v)=>{if(v!=null&&String(v).trim()!=="")L.push(l?l+": "+v:String(v))},st=r.status||"";
   if(k==="rilis"){
-    const terbit=isDone("rilis",r)||/terbit/i.test(st);
-    L.push("Rilis \""+(r.judul||"(tanpa judul)")+"\" "+(terbit?"terbit":"dijadwalkan")+(r.tgl?" tanggal "+fd(r.tgl):"")+(terbit?".":" (status: "+(st||"belum diisi")+")."));
+    const terbit=terbitM("rilis",r)||/terbit/i.test(st);
+    L.push("Rilis \""+(r.judul||"(tanpa judul)")+"\" "+(terbit?"terbit":batal(r)?"batal":"dijadwalkan")+(r.tgl?" tanggal "+fd(r.tgl):"")+(terbit?".":" (status: "+(st||"belum diisi")+")."));
     add("Link publikasi",url(r.pub)||"belum ada");
     const c=rilStats(r.id);
     if(c.count)L.push("Coverage: "+c.count+" pemberitaan (Media Online "+rdPct(c.on,c.count)+", Media Cetak "+rdPct(c.ce,c.count)+", Media TV "+rdPct(c.tv,c.count)+").");
@@ -630,7 +631,7 @@ function summary(k,r){
   else if(k==="task"){L.push("Task: "+(r.judul||""));add("Deadline",fd(r.deadline));add("Status",st);const d=r.dispo&&byId("dispo",r.dispo);if(d)add("Dari disposisi",d.perihal);add("Catatan",r.notes);add("Link",url(r.link))}
   else if(k==="pameran"){L.push("Pameran: "+(r.nama||""));add("Tanggal",dtxt(k,r));add("Lokasi",r.lokasi);add("Status",st);add("Catatan",r.notes)}
   else if(k==="rapat"){L.push("Rapat: "+(r.judul||""));add("Tanggal",fd(r.tgl));add("Status",st);add("Notulen",url(r.notul));add("Catatan",r.notes)}
-  else if(k==="konten"){L.push("Konten: "+(r.judul||""));add(isDone(k,r)?"Tayang":"Rencana tayang",fd(r.tgl));add("Platform",[].concat(r.platform||[]).join(", "));add("Status",st);add("Link unggahan",url(r.pub))}
+  else if(k==="konten"){L.push("Konten: "+(r.judul||""));add(terbitM(k,r)?"Tayang":"Rencana tayang",fd(r.tgl));add("Platform",[].concat(r.platform||[]).join(", "));add("Status",st);add("Link unggahan",url(r.pub))}
   else if(MENUS[k].arsip){L.push(MENUS[k].t+": "+(r.nama||""));add("Tanggal",fd(r.tgl));const t=(r.rels||[]).map(x=>{const o=byId(x.type,x.id);return o?MENUS[x.type].ti(o):""}).filter(Boolean);add("Terkait",t.join("; "))}
   else if(k==="dok"){L.push("Dokumentasi: "+(r.judul||""));add("Tanggal",fd(r.tgl));add("Link",url(r.link))}
   return L.join("\n");
@@ -662,7 +663,7 @@ function rilAll(){
   <div class="rd-acts"><button class="rd-btn" onclick="repPop('${RPOP.type}','${RPOP.key}')">← Kembali</button>${RD_TXT?`<button class="rd-btn pri" onclick="rdCopy(this)">Salin semua teks</button>`:""}</div>`);
 }
 function homeRep(){
-  const y=A.ry,m=A.rm,tot=rsum(ccount(y,m)),uq=(S().konten||[]).filter(k=>isDone("konten",k)&&(k.tgl||"").slice(0,7)==y+"-"+m).length,rs=rilisYr(y),cur=rs.filter(l=>l.tgl.slice(5,7)===m).length;
+  const y=A.ry,m=A.rm,tot=rsum(ccount(y,m)),uq=(S().konten||[]).filter(k=>terbitM("konten",k)&&(k.tgl||"").slice(0,7)==y+"-"+m).length,rs=rilisYr(y),cur=rs.filter(l=>l.tgl.slice(5,7)===m).length;
   return `<h2>Laporan ${MXB[+m-1]} ${y}</h2><div class="hrep"><button class="rt" onclick="repPop('konten','all')"><span class="ti" style="--c:var(--ac)">${rsv(RI.ig)}</span><span><b>${tot}</b><br><span class="rl">Total posting · ${uq} konten</span></span></button><button class="rt" onclick="repPop('rilis','m')"><span class="ti" style="--c:var(--org)">${rsv(RI.rilis)}</span><span><b>${cur}</b><br><span class="rl">Rilis terbit · ${rs.length} tahun ini</span></span></button></div>`}
 
 /* ---------- halaman ---------- */
