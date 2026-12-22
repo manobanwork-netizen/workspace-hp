@@ -316,6 +316,36 @@ html body .mp-t{flex:none;display:inline-flex;align-items:center;gap:5px;font-si
 html body .mp-m{display:block;margin:10px auto;background:var(--acs);color:var(--ac);box-shadow:none;min-height:38px}
 html body #mp-l summary .badge{align-self:flex-start;flex:none}
 html body #mp-l summary>span:first-child{min-width:0;overflow-wrap:anywhere}
+
+/* Issue Mitigation: report */
+.mi-pc{padding:14px 14px 10px;margin:0 0 10px}
+.mi-ph{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.mi-ph b{font-size:14px}
+.mi-lg{display:flex;gap:9px;font-size:11.5px;color:var(--mu);align-items:center}
+.mi-lg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
+.mi-sr{display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr) 26px;gap:9px;align-items:center;width:100%;text-align:left;padding:8px 0;border-top:1px solid var(--bd)}
+.mi-sr:first-of-type{border-top:0}
+.mi-sn{font-size:13px;line-height:1.3;overflow-wrap:anywhere}
+.mi-sb{display:flex;height:9px;border-radius:6px;background:var(--sf2);overflow:hidden}
+.mi-sb i{flex:none;height:100%}
+.mi-sr b,.mi-cr b{text-align:right;font-size:15px;font-weight:800}
+.mi-cr{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:9px 0;border-top:1px solid var(--bd)}
+.mi-ph+.mi-cr{border-top:0}
+.mi-ci{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--acs);color:var(--ac);flex:none}
+.mi-ci svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mi-cl{display:block;font-size:13px;font-weight:700;line-height:1.3;margin-bottom:5px}
+.mi-cb{display:block;height:7px;border-radius:6px;background:var(--sf2);overflow:hidden}
+.mi-cb i{display:block;height:100%;background:var(--ac);border-radius:6px}
+.mi-flt{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0 0}
+.mi-flt .chip{box-shadow:none}
+.mi-flt .chip.on{background:var(--tx);color:#fff}
+
+/* Issue Mitigation: ikon kartu sesuai arti */
+.mk.mik.nv::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z'/%3E%3Cpath d='M12 8v4M12 16h.01'/%3E%3C/svg%3E"),linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,.2))!important}
+.mk.mik.am::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l9 5-9 5-9-5z'/%3E%3Cpath d='M3 13l9 5 9-5'/%3E%3C/svg%3E"),linear-gradient(150deg,color-mix(in srgb,#f1b72b 65%,#fff),#f1b72b)!important}
+.mk.mik.po::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M8 12.5l3 3 5-6'/%3E%3C/svg%3E"),linear-gradient(150deg,color-mix(in srgb,#2db57a 65%,#fff),#2db57a)!important}
+.mk.mik.ne::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E"),linear-gradient(150deg,color-mix(in srgb,#8a90b8 65%,#fff),#8a90b8)!important}
+.fl.mi-fl{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
 </style>
 </head>
 <body>
@@ -363,8 +393,8 @@ const fdt=s=>{const m=String(s||"").match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(
 const ic={home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',inbox:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',task:'<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',chart:'<path d="M3 3v18h18"/><path d="M7 15v3M12 9v9M17 5v13"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'};
 
 const mi=p=>`<svg class="mi" viewBox="0 0 24 24">${p}</svg>`;
-const IC={dispo:ic.inbox,task:ic.task,pameran:'<path d="M5 21V4"/><path d="M5 5h12l-2.5 4L17 13H5"/>',rapat:'<rect x="3" y="5" width="18" height="16" rx="4"/><path d="M3 10h18M8 3v4M16 3v4"/>',rilis:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 8h6M9 12h6M9 16h3"/>',konten:'<rect x="3" y="5" width="18" height="14" rx="4"/><path d="M10.5 9.5v5l4.5-2.5z"/>',arsip_nd:'<path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',arsip_surat:'<rect x="3" y="5" width="18" height="14" rx="4"/><path d="m4 8 8 6 8-6"/>',dok:'<path d="M3 8a3 3 0 0 1 3-3h3.5l2 2H18a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3z"/>',media:ic.chart,log:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',warn:'<path d="M12 3 2.5 20h19z"/><path d="M12 10v4M12 17.5v.01"/>',off:'<path d="M2 8.5a15 15 0 0 1 4-2.5M22 8.5a15 15 0 0 0-8-3.4M5 12a10 10 0 0 1 3-2M19 12a10 10 0 0 0-2.5-1.8M8.5 15.5a5 5 0 0 1 4-1.3M12 19v.01M3 3l18 18"/>'};
-const TC={dispo:"#8a63e6",task:"#55a8f5",pameran:"#f4a64a",rapat:"#b06ee0",rilis:"#ee6a5b",konten:"#e07a9a",arsip_nd:"#5b7fe8",arsip_surat:"#3fb8d6",dok:"#d9a05b",media:"#ee7d55",log:"#9a97c0"};
+const IC={mit:'<path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M12 8v4M12 16h.01"/>',dispo:ic.inbox,task:ic.task,pameran:'<path d="M5 21V4"/><path d="M5 5h12l-2.5 4L17 13H5"/>',rapat:'<rect x="3" y="5" width="18" height="16" rx="4"/><path d="M3 10h18M8 3v4M16 3v4"/>',rilis:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 8h6M9 12h6M9 16h3"/>',konten:'<rect x="3" y="5" width="18" height="14" rx="4"/><path d="M10.5 9.5v5l4.5-2.5z"/>',arsip_nd:'<path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',arsip_surat:'<rect x="3" y="5" width="18" height="14" rx="4"/><path d="m4 8 8 6 8-6"/>',dok:'<path d="M3 8a3 3 0 0 1 3-3h3.5l2 2H18a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3z"/>',media:ic.chart,log:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',warn:'<path d="M12 3 2.5 20h19z"/><path d="M12 10v4M12 17.5v.01"/>',off:'<path d="M2 8.5a15 15 0 0 1 4-2.5M22 8.5a15 15 0 0 0-8-3.4M5 12a10 10 0 0 1 3-2M19 12a10 10 0 0 0-2.5-1.8M8.5 15.5a5 5 0 0 1 4-1.3M12 19v.01M3 3l18 18"/>'};
+const TC={dispo:"#8a63e6",task:"#55a8f5",pameran:"#f4a64a",rapat:"#b06ee0",rilis:"#ee6a5b",mit:"#e0913a",konten:"#e07a9a",arsip_nd:"#5b7fe8",arsip_surat:"#3fb8d6",dok:"#d9a05b",media:"#ee7d55",log:"#9a97c0"};
 /* ---------- definisi menu (hanya baca) ---------- */
 const MENUS={
  dispo:{t:"Dispositions",e:mi(IC.dispo),ti:r=>r.perihal,su:r=>[r.no,r.peng].filter(Boolean).join(" · "),key:r=>r.dl||r.tgl,kl:"Deadline",f:[["no","No. surat"],["peng","Pengirim"],["tgl","Tanggal"],["dl","Deadline"],["isi","Isi disposisi"],["notes","Catatan"]],L:[["link","Buka dokumen"]]},
@@ -375,9 +405,10 @@ const MENUS={
  konten:{t:"Content Planner",e:mi(IC.konten),ti:r=>r.judul,su:r=>[r.jenis,r.sektor,(r.platform||[]).join(", ")].filter(Boolean).join(" · "),key:r=>r.tgl,kl:"Rencana tayang",f:[["tgl","Rencana tayang"],["jenis","Jenis"],["sektor","Sektor"],["platform","Platform"],["notes","Catatan"]],L:[["script","Buka naskah"],["pub","Lihat unggahan"]],rel:"dispo"},
  arsip_nd:{t:"Nota Dinas",e:mi(IC.arsip_nd),ti:r=>r.nama,su:r=>fd(r.tgl),key:r=>r.tgl,kl:"Tanggal",f:[["tgl","Tanggal"]],L:[],arsip:1,nost:1},
  arsip_surat:{t:"Surat Keluar",e:mi(IC.arsip_surat),ti:r=>r.nama,su:r=>fd(r.tgl),key:r=>r.tgl,kl:"Tanggal",f:[["tgl","Tanggal"]],L:[],arsip:1,nost:1},
+ mit:{t:"Issue Mitigation",e:mi(IC.mit),ti:r=>String(r.judul||"").split("\n")[0],su:r=>[mSecM(r),mDirM(r).join(", ")].filter(Boolean).join(" · "),key:r=>r.tgl,kl:"Tanggal terbit",f:[["tgltx","Tanggal terbit"],["penj","Penjelasan isu"],["stake","Stakeholder terkait"],["mit","Mitigasi"],["kanal","Kanal komunikasi"]],L:[],nost:1},
  dok:{t:"Documentation",e:mi(IC.dok),ti:r=>r.judul,su:r=>fd(r.tgl),key:r=>r.tgl,kl:"Tanggal",f:[["tgl","Tanggal"],["notes","Catatan"]],L:[["link","Buka dokumentasi"]],nost:1}
 };
-const ORDER=["dispo","task","pameran","rapat","rilis","konten","arsip_nd","arsip_surat","dok"];
+const ORDER=["dispo","task","pameran","rapat","rilis","konten","mit","arsip_nd","arsip_surat","dok"];
 
 /* ---------- state ---------- */
 const A={K:null,env:null,data:null,at:"",stale:"",log:null,sheet:null,sheetErr:"",loading:0,boot:1,route:"home",menu:"dispo",q:"",flt:"aktif",logq:"",lerr:""};
@@ -484,11 +515,13 @@ function itemCard(k,r){
 function showSheet(h){$("#sheet").innerHTML=h;$("#sheet").scrollTop=0;$("#sbg").classList.add("on");$("#sheet").classList.add("on")}
 function openItem(k,id){
   const r=byId(k,id);if(!r)return;const m=MENUS[k],d=due(k,r);let h=`<div class="grab"></div>`;
+  if(k==="mit"&&MIPM.back){h+=`<button type="button" class="kx-back" onclick="mipDrawM()">← Ringkasan mitigasi</button>`;MIPM.back=0}
   h+=`<div class="s" style="margin:0 0 4px">${m.e} ${esc(m.t)}</div><div class="sh-t">${esc(m.ti(r))}</div>`;
   h+=`<div class="row" style="margin-top:10px;flex-wrap:wrap">${pill(k,r)}${d&&d.n<=3?`<span class="badge ${d.c}">${d.t}</span>`:""}</div>`;
   const kv=[];
   m.f.forEach(([f,l])=>{let v=r[f];if(Array.isArray(v))v=v.join(", ");if(v==null||v==="")return;if(/^(tgl|dl|deadline|tgl1|tgl2)$/.test(f))v=fd(v);kv.push([l,v])});
   if(m.rng&&r.tgl1)kv.unshift(["Tanggal",dtxt(k,r)]);
+  if(k==="mit"){const g=mGrpM(r);kv.unshift(["Sektor",mSecM(r)]);if(mDirM(r).length)kv.splice(1,0,["Direktorat",mDirM(r).join(", ")]);if(g==="b")h+=`<div class="ban">${mi(IC.warn)} Belum ada mitigasi${mWaitM(r)?" · menunggu "+mWaitM(r)+" hari":""}</div>`;if((r.files||[]).length)kv.push(["Lampiran",r.files.map(p=>p.split("/").pop()).join(", ")])}
   if(kv.length)h+=`<dl class="kv">${kv.map(([l,v])=>`<dt>${esc(l)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`;
   if(k==="rilis"){const rm=(A.data.MM.rilis_map||{})[r.id];if(rm){if((rm.isus||[]).length)h+=`<h2>Isu terkait di media</h2>`+rm.isus.map(x=>`<div class="card" style="padding:10px 12px">${esc(x)}</div>`).join("");if(rm.mitigasi)h+=`<h2>Catatan mitigasi</h2><div class="card pre">${esc(rm.mitigasi)}</div>`}}
   (m.L||[]).forEach(([f,l])=>{const u=r[f];if(u&&/^https?:\/\//.test(u))h+=`<a class="lnk" href="${esc(u)}" target="_blank" rel="noopener">${IC_LINK(15)} ${esc(l)} ↗</a>`});
@@ -496,6 +529,8 @@ function openItem(k,id){
   if(m.arsip){const f=(r.file||"").trim();h+=/^https?:\/\//.test(f)?`<a class="lnk" href="${esc(f)}" target="_blank" rel="noopener">${IC_LINK(15)} Buka file ↗</a>`:`<div class="note" style="display:flex;align-items:flex-start;gap:8px">${f?IC_FILE(16)+"<span>File: "+esc(f.split("/").pop())+"<br>Tersimpan di Mac/OneDrive, buka dari sana.</span>":"Belum ada file."}</div>`}
   const rl=[];
   if(m.rel&&r[m.rel]){const o=byId("dispo",r[m.rel]);if(o)rl.push(["dispo",o,"Dispo terkait"])}
+  if(k==="mit"){mRilM(r).forEach(l=>rl.push(["rilis",l,"Siaran pers · "+(l.status||"")]));mKonM(r).forEach(o=>rl.push(["konten",o,"Konten media sosial · "+(o.status||"")]));if(r.dispo){const o=byId("dispo",r.dispo);if(o)rl.push(["dispo",o,"Disposisi terkait"])}if(r.rapat){const o=byId("rapat",r.rapat);if(o)rl.push(["rapat",o,"Rapat terkait"])}(S().task||[]).filter(t=>t.mit===r.id).forEach(t=>rl.push(["task",t,"Task · "+(t.status||"")]))}
+  if(k==="rilis"||k==="konten")(S().mit||[]).filter(x=>(k==="rilis"?mRilM(x):mKonM(x)).some(o=>o.id===r.id)).forEach(x=>rl.push(["mit",x,"Mitigasi isu · "+(x.status||"")]));
   if(k==="dispo")["task","pameran","rapat","konten"].forEach(kk=>(S()[kk]||[]).filter(x=>x.dispo===r.id).forEach(x=>rl.push([kk,x,MENUS[kk].t])));
   if(m.arsip)(r.rels||[]).forEach(x=>{const o=byId(x.type,x.id);if(o)rl.push([x.type,o,"Terhubung ke "+MENUS[x.type].t])});
   ["arsip_nd","arsip_surat"].forEach(ak=>{if(!m.arsip)(S()[ak]||[]).filter(a=>(a.rels||[]).some(x=>x.type===k&&x.id===r.id)).forEach(a=>rl.push([ak,a,"Arsip: "+MENUS[ak].t]))});
@@ -513,7 +548,7 @@ function closeSheet(){$("#sbg").classList.remove("on");$("#sheet").classList.rem
 const CHN=[["Instagram Post","ig","#f4a64a","IGP"],["Instagram Story","ig","#ee6a5b","IGS"],["Instagram Reels","ig","#4fc072","Reels"],["TikTok","tt","#55a8f5","TikTok"],["YouTube","yt","#8a63e6","YTS"]];
 const RI={ig:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/>',tt:'<path d="M14 3v10.5a3.5 3.5 0 11-3.5-3.5M14 3c.3 2.4 1.9 4 4.5 4.2"/>',yt:'<rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5l5 2.5-5 2.5z"/>',rilis:'<path d="M4 5h13v14H6a2 2 0 01-2-2zM17 9h3v8a2 2 0 01-2 2M8 9h5M8 13h5"/>'};
 const rsv=p=>`<svg viewBox="0 0 24 24">${p}</svg>`,M2=i=>String(i+1).padStart(2,"0");
-A.ry=TD.slice(0,4);A.pd="";A.sg={konten:"list",rilis:"list"};A.fy="";A.fm="";A.so="";A.arm="";A.arj="";A.ark="";A.mn=15;A.rm=TD.slice(5,7);A.cm=TD.slice(0,7);A.cd=TD;
+A.ry=TD.slice(0,4);A.pd="";A.sg={konten:"list",rilis:"list",mit:"list"};A.fy="";A.fm="";A.so="";A.arm="";A.arj="";A.ark="";A.mn=15;A.rm=TD.slice(5,7);A.cm=TD.slice(0,7);A.cd=TD;
 const ccount=(y,m)=>{const r={};CHN.forEach(c=>r[c[0]]=0);(S().konten||[]).forEach(k=>{if(terbitM("konten",k)&&(k.tgl||"").slice(0,7)==y+"-"+m)[].concat(k.platform||[]).forEach(p=>{if(p in r)r[p]+=(k.qty&&k.qty[p])||1})});return r};
 const rsum=o=>Object.values(o).reduce((a,b)=>a+b,0);
 const rilisYr=y=>(S().rilis||[]).filter(l=>terbitM("rilis",l)&&(l.tgl||"").slice(0,4)==y);
@@ -641,6 +676,14 @@ function summary(k,r){
     if(c.count)L.push("Coverage: "+c.count+" pemberitaan (Media Online "+rdPct(c.on,c.count)+", Media Cetak "+rdPct(c.ce,c.count)+", Media TV "+rdPct(c.tv,c.count)+").");
     else if(+r.cov)L.push("Coverage: "+r.cov+" pemberitaan.");
     else L.push("Coverage: belum ada data.");
+    return L.join("\n");
+  }
+  if(k==="mit"){
+    const g=mGrpM(r),R=mRilM(r),K=mKonM(r);L.push("Isu \""+MENUS.mit.ti(r)+"\" ("+[mSecM(r),r.tgl?fd(r.tgl):r.tgltx].filter(Boolean).join(", ")+").");
+    add("Status",(r.status||"")+(g==="b"?" (belum ada mitigasi)":""));add("Direktorat",mDirM(r).join(", "));
+    add("Mitigasi",mTxtM(r)||"belum ada");
+    if(R.length)add("Siaran pers",R.map(l=>"\""+l.judul+"\" ("+l.status+(url(l.pub)?", "+url(l.pub):"")+")").join("; "));
+    if(K.length)add("Konten media sosial",K.map(o=>"\""+o.judul+"\" ("+o.status+(url(o.pub)?", "+url(o.pub):"")+")").join("; "));
     return L.join("\n");
   }
   if(k==="dispo"){L.push("Disposisi"+(r.no?" "+r.no:"")+": "+(r.perihal||"(tanpa perihal)"));add("Pengirim",r.peng);add("Tanggal",fd(r.tgl));add("Deadline",fd(r.dl));add("Status",st);add("Isi disposisi",r.isi);add("Catatan",r.notes)}
@@ -784,10 +827,10 @@ function setSeg(k,v){A.sg[k]=v;keep()}
 function pList(){
   const k=A.menu,m=MENUS[k];if(m.arsip)return pArsip(k);if(k==="dok")return pDok();
   const total=(S()[k]||[]).length;let h=`<div class="wrap">${head(m.t,total+" item",refBtn())}${banner()}`;
-  const seg=k==="konten"?[["list","Daftar"],["cal","Kalender"],["rep","Report"]]:k==="rilis"?[["list","Daftar"],["rep","Report"]]:null;
+  const seg=k==="konten"?[["list","Daftar"],["cal","Kalender"],["rep","Report"]]:k==="rilis"||k==="mit"?[["list","Daftar"],["rep","Report"]]:null;
   if(seg){h+=`<div class="seg">${seg.map(([v,l])=>`<button class="${A.sg[k]===v?"on":""}" onclick="setSeg('${k}','${v}')">${l}</button>`).join("")}</div>`;
     if(A.sg[k]==="cal")return h+pubCal()+`</div>`;
-    if(A.sg[k]==="rep")return h+(k==="konten"?kReport():rReport())+`</div>`}
+    if(A.sg[k]==="rep")return h+(k==="konten"?kReport():k==="mit"?mitReport():rReport())+`</div>`}
   const base=filtered(k),list=base.filter(r=>A.flt==="semua"?true:A.flt==="aktif"?!isDone(k,r):r.status===A.flt);
   sortRows(k,list,A.flt==="aktif"?"old":"new");
   h+=searchFilter(k,"Cari "+m.t+"…");
@@ -1086,7 +1129,7 @@ function pMenu(){
   const item=k=>{const m=MENUS[k],n=(S()[k]||[]).length;return tile(`go('list','${k}')`,TC[k],m.e,m.t,m.nost?n+" item":active(k).length+" aktif · "+n+" total")};
   let h=`<div class="wrap">${head("Menu","Semua menu · hanya baca",refBtn())}${banner()}`;
   [["Work",["dispo","task","pameran","rapat"].map(item)],["Publication",["rilis","konten"].map(item)],["Arsip",["arsip_nd","arsip_surat"].map(item)],
-   ["Documentation",[item("dok"),tile("go('media')",TC.media,mi(IC.media),"Media Monitoring","Pemberitaan")]]]
+   ["Documentation",[item("dok"),tile("go('media')",TC.media,mi(IC.media),"Media Monitoring","Pemberitaan"),item("mit")]]]
   .forEach(([t,x])=>h+=`<h2>${t}</h2><div class="tiles">${x.join("")}</div>`);
   h+=`<h2>Info</h2><div class="card"><div class="s" style="margin:0">Data dari Mac per</div><b>${A.at?fdt(A.at):"–"}</b><div class="s">Versi HP hanya untuk memantau. Data tersimpan di HP sehingga tetap bisa dibuka saat offline atau Mac mati. Perubahan dikerjakan di Mac, lalu otomatis muncul di sini (ketuk ↻).</div></div><button class="card tap" style="color:var(--err);text-align:center;font-weight:700" onclick="if(confirm('Keluar dan hapus data dari HP ini? Untuk membuka lagi perlu internet dan link dari Mac.'))logout()">Keluar</button></div>`;
   return h;
@@ -1098,6 +1141,69 @@ function tabs(){
   const cur=A.route==="list"&&(A.menu==="dispo"||A.menu==="task")?A.menu:(A.route==="list"||A.route==="log"||A.route==="media")?"menu":A.route;
   return `<nav class="tabs">${T.map(([r,l,p])=>`<button class="${cur===r?"on":""}" onclick="${r==="dispo"||r==="task"?`go('list','${r}')`:`go('${r}')`}"><svg viewBox="0 0 24 24">${p}</svg>${l}</button>`).join("")}</nav>`;
 }
+/* @@MITM */
+/* ---------- Issue Mitigation: Report & ringkasan (sama dengan Mac, hanya lihat) ---------- */
+const MGLM={d:"Sudah dimitigasi",p:"Dalam proses",b:"Belum ada mitigasi"},MCHM={r:"Siaran pers",k:"Konten media sosial",o:"Tanggapan, penjelasan, atau koordinasi"},MGCM={d:"#1f9d55",p:"#5b67ea",b:"#e0a400"};
+const mTxtM=x=>{const t=String(x.mit||"").trim();return t==="-"?"":t};
+const mRilM=x=>{const mp=(A.data.MM||{}).rilis_map||{};return (S().rilis||[]).filter(l=>(x.rl||[]).includes(l.id)||(x.mm&&(mp[l.id]||{}).mitigasi==x.mm))};
+const mKonM=x=>(S().konten||[]).filter(k=>(x.kt||[]).includes(k.id));
+const mViaRM=x=>mRilM(x).some(l=>terbitM("rilis",l)),mViaKM=x=>mKonM(x).some(k=>terbitM("konten",k));
+const mHasM=x=>!!(mTxtM(x)||(x.files||[]).length||mViaRM(x)||mViaKM(x));
+const mGrpM=x=>isDone("mit",x)||mHasM(x)?"d":stCat("mit",x.status)==="proc"?"p":"b";
+const mSecM=x=>x.secn||x.sektor||"Sektor belum diisi",mDirM=x=>(x.dirn&&x.dirn.length?x.dirn:x.dir)||[];
+const mPerM=x=>x.per||(x.tgl||"").slice(0,7);
+const mChM=x=>mGrpM(x)!=="d"?[]:[mViaRM(x)&&"r",mViaKM(x)&&"k",!mViaRM(x)&&!mViaKM(x)&&"o"].filter(Boolean);
+const mWaitM=x=>{const d=x.tgl||(x.per?x.per+"-01":"");return d?Math.max(0,Math.round((new Date(TD+"T12:00:00")-new Date(d+"T12:00:00"))/864e5)):0};
+const mJoinM=L=>L.length<2?L.join(""):L.slice(0,-1).join("; ")+(L.length>2?"; ":" ")+"dan "+L[L.length-1];
+const MIR={y:"",m:""};
+function mRepM(){const ys=[...new Set((S().mit||[]).map(x=>mPerM(x).slice(0,4)).filter(Boolean))].sort(),y=MIR.y||(ys.length?ys[ys.length-1]:TD.slice(0,4)),a=(S().mit||[]).filter(x=>mPerM(x).slice(0,4)==y&&(!MIR.m||mPerM(x).slice(5,7)==MIR.m));
+ const ms=[...new Set(a.map(x=>+mPerM(x).slice(5,7)).filter(Boolean))].sort((p,q)=>p-q),per=MIR.m?MXB[+MIR.m-1]+" "+y:ms.length>1?MXB[ms[0]-1]+"–"+MXB[ms[ms.length-1]-1]+" "+y:ms.length?MXB[ms[0]-1]+" "+y:"tahun "+y;
+ return {y,ys,a,per}}
+function mSumM(a,per,lbl){const T=a.length,g={d:0,p:0,b:0};a.forEach(x=>g[mGrpM(x)]++);const sub=lbl?" "+lbl:"";
+ if(!T)return `Pada periode ${per} belum ada isu negatif${sub} yang tercatat dalam matriks mitigasi.`;
+ const sec={};a.forEach(x=>{const n=mSecM(x),o=sec[n]=sec[n]||{n,t:0,d:0,p:0,b:0};o.t++;o[mGrpM(x)]++});const rows=Object.values(sec).sort((p,q)=>(p.n=="Sektor belum diisi")-(q.n=="Sektor belum diisi")||q.t-p.t);
+ const p=[`Pada periode ${per}, tercatat ${T} isu negatif${sub} dalam matriks mitigasi. Sebanyak ${g.d} isu telah dimitigasi${g.p?`, ${g.p} isu dalam proses koordinasi atau pemantauan,`:""} ${g.p?"dan":"sedangkan"} ${g.b} isu belum memiliki mitigasi.`.replace(" telah dimitigasi sedangkan"," telah dimitigasi, sedangkan")];
+ const top=rows.filter(r=>r.n!="Sektor belum diisi");if(top.length>1)p.push(`Isu terbanyak berasal dari sektor ${mJoinM(top.slice(0,3).map(r=>`${r.n} (${r.t} isu, ${r.d} telah dimitigasi)`))}.`);
+ const c={r:0,k:0,o:0};a.filter(x=>mGrpM(x)=="d").forEach(x=>mChM(x).forEach(k=>c[k]++));
+ if(g.d){const ch=[["r","siaran pers"],["k","konten media sosial"],["o","tanggapan, penjelasan, atau langkah koordinasi"]].filter(z=>c[z[0]]);
+  p.push(ch.length==1&&c[ch[0][0]]==g.d?`Seluruh isu yang telah dimitigasi ditangani melalui ${ch[0][1]}.`:`Dari isu yang telah dimitigasi, ${mJoinM(ch.map(z=>`${c[z[0]]} isu melalui ${z[1]}`)).replace(/; /g,", ")}${c.r+c.k+c.o>g.d?" (satu isu dapat dimitigasi melalui lebih dari satu cara)":""}.`)}
+ const bl=rows.filter(r=>r.b);if(bl.length&&!(bl.length==1&&rows.length==1))p.push(`Isu yang belum memiliki mitigasi berasal dari ${mJoinM(bl.map(r=>r.n=="Sektor belum diisi"?`isu tanpa keterangan sektor (${r.b} isu)`:`sektor ${r.n} (${r.b} isu)`))}.`);
+ return p.join(" ")}
+const MICM={r:'<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',k:'<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 9.5l4 2.5-4 2.5z"/>',o:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>'};
+function mitReport(){const D=mRepM(),a=D.a,T=a.length,g={d:0,p:0,b:0},cc={r:0,k:0,o:0};a.forEach(x=>{g[mGrpM(x)]++;mChM(x).forEach(k=>cc[k]++)});
+ const sec={};a.forEach(x=>{const n=mSecM(x),o=sec[n]=sec[n]||{n,t:0,d:0,p:0,b:0};o.t++;o[mGrpM(x)]++});const rows=Object.values(sec).sort((p,q)=>(p.n=="Sektor belum diisi")-(q.n=="Sektor belum diisi")||q.t-p.t),ns=rows.filter(r=>r.n!="Sektor belum diisi");
+ const old=Math.max(0,...a.filter(x=>mGrpM(x)=="b").map(mWaitM));
+ const sel=`<div class="fl mi-fl"><select aria-label="Bulan" onchange="MIR.m=this.value;render()"><option value="">Setahun penuh</option>${MXB.map((n,i)=>`<option value="${M2(i)}" ${MIR.m==M2(i)?"selected":""}>${n}</option>`).join("")}</select><select aria-label="Tahun" onchange="MIR.y=this.value;render()">${(D.ys.length?D.ys:[D.y]).slice().reverse().map(v=>`<option ${D.y==v?"selected":""}>${v}</option>`).join("")}</select></div>`;
+ const card=(cls,l,n,sm,js)=>`<button type="button" class="mk mik ${cls}" onclick="${js}"><span>${l}</span><b>${n}</b><small>${sm}</small></button>`;
+ let h=`<h2 style="margin-top:2px">Mitigation Report <span class="s" style="font-weight:600">${esc(D.per)}</span></h2>${sel}
+ <div class="mk2">${card("nv","Total isu",T,ns.length+" sektor","mitPopM({})")}${card("am","Sektor terdampak",ns.length,ns.length?(ns.reduce((s,r)=>s+r.t,0)/ns.length).toFixed(1).replace(".",",")+" isu/sektor":"–","mitPopM({})")}</div>
+ <div class="mk3">${card("po","Sudah",g.d,[cc.r&&cc.r+" rilis",cc.k&&cc.k+" konten"].filter(Boolean).join(" · ")||"dimitigasi","mitPopM({f:'d'})")}${card("ne","Proses",g.p,"dikoordinasikan","mitPopM({f:'p'})")}${card("ng","Belum",g.b,old?"terlama "+old+" hari":"ada mitigasi","mitPopM({f:'b'})")}</div>
+ <button type="button" class="qa mp-b" onclick="mitPopM({})">${IC_COPY} Ringkasan & daftar isu</button>`;
+ if(!T)return h+`<div class="empty card">Belum ada isu pada periode ini.</div>`;
+ const mx=Math.max(1,...rows.map(r=>r.t));
+ h+=`<div class="card mi-pc"><div class="mi-ph"><b>Isu per sektor</b><span class="mi-lg">${["d","p","b"].map(k=>`<i style="background:${MGCM[k]}"></i>${k=="d"?"Sudah":k=="p"?"Proses":"Belum"}`).join("")}</span></div>${rows.map(r=>`<button type="button" class="mi-sr" onclick="mitPopM({sec:'${esc(r.n).replace(/'/g,"\\'")}'})"><span class="mi-sn">${esc(r.n)}</span><span class="mi-sb">${["d","p","b"].map(k=>r[k]?`<i style="width:${r[k]/mx*100}%;background:${MGCM[k]}"></i>`:"").join("")}</span><b>${r.t}</b></button>`).join("")}</div>`;
+ if(g.d){const cm=Math.max(1,cc.r,cc.k,cc.o);h+=`<div class="card mi-pc"><div class="mi-ph"><b>Cara mitigasi</b></div>${["r","k","o"].map(k=>`<button type="button" class="mi-cr" onclick="mitPopM({ch:'${k}'})"><span class="mi-ci"><svg viewBox="0 0 24 24">${MICM[k]}</svg></span><span class="grow"><span class="mi-cl">${MCHM[k]}</span><span class="mi-cb"><i style="width:${cc[k]/cm*100}%"></i></span></span><b>${cc[k]}</b></button>`).join("")}</div>`}
+ return h}
+let MIPM={tab:"sec",f:"",sec:"",ch:"",q:"",n:20},MIGM=[];
+function mitPopM(o){MIPM=Object.assign({tab:"sec",f:"",sec:"",ch:"",q:"",n:20},o||{});mipDrawM()}
+function mipSetM(o){Object.assign(MIPM,{q:"",n:20},o);mipDrawM()}
+function mipDrawM(){const D=mRepM(),base=D.a.filter(x=>(!MIPM.sec||mSecM(x)==MIPM.sec)&&(!MIPM.ch||mChM(x).includes(MIPM.ch))),c={d:0,p:0,b:0};base.forEach(x=>c[mGrpM(x)]++);
+ const a=MIPM.f?base.filter(x=>mGrpM(x)==MIPM.f):base,scope=MIPM.sec?"sektor "+MIPM.sec:MIPM.ch?"yang dimitigasi lewat "+MCHM[MIPM.ch].toLowerCase():"";
+ const gk=x=>MIPM.tab=="bln"?mPerM(x):mSecM(x),m=new Map();a.forEach(x=>{const k=gk(x);if(!m.has(k))m.set(k,[]);m.get(k).push(x)});
+ MIGM=[...m].map(([k,L])=>({k,n:MIPM.tab=="bln"?(k?MXB[+k.slice(5,7)-1]+" "+k.slice(0,4):"Periode belum diisi"):k,a:L.sort((p,q)=>(mGrpM(q)=="b")-(mGrpM(p)=="b")||(q.tgl||mPerM(q)).localeCompare(p.tgl||mPerM(p)))}));
+ MIGM.sort(MIPM.tab=="bln"?(p,q)=>p.k.localeCompare(q.k):(p,q)=>(p.n=="Sektor belum diisi")-(q.n=="Sektor belum diisi")||q.a.length-p.a.length);
+ const tx=!a.length&&base.length?`Tidak ada isu dengan status ${MGLM[MIPM.f].toLowerCase()} pada periode ${D.per}${scope?" untuk "+scope:""}. Seluruh ${base.length} isu${scope?" "+scope:""} berstatus ${["d","p","b"].filter(k=>c[k]).map(k=>c[k]+" "+MGLM[k].toLowerCase()).join(", ")}.`:mSumM(a,D.per,scope||"sektor industri agro");
+ CP_TXT=tx+"\n\n"+MIGM.map(g=>g.n+" ("+g.a.length+" isu)\n"+g.a.map((x,i)=>"  "+(i+1)+". "+MENUS.mit.ti(x)+" — "+x.status).join("\n")).join("\n\n");MIPM.open=1;
+ showSheet(`<div class="grab"></div><div class="sh-t">Ringkasan mitigasi${MIPM.f?" · "+MGLM[MIPM.f].toLowerCase():""} · ${esc(D.per)}</div><p class="rsub" style="margin-top:4px">${a.length} isu dalam ${MIGM.length} ${MIPM.tab=="bln"?"bulan":"sektor"}. Ketuk kelompok untuk melihat isunya, ketuk isu untuk isi lengkapnya.</p>
+ <div class="seg">${[["sec","Per sektor"],["bln","Per bulan"]].map(([v,n])=>`<button type="button" class="${v===MIPM.tab?"on":""}" aria-pressed="${v===MIPM.tab}" onclick="mipSetM({tab:'${v}'})">${n}</button>`).join("")}</div>
+ <div class="fgo mp-tn">${[["","Semua",base.length],["d","Sudah",c.d],["p","Proses",c.p],["b","Belum",c.b]].map(([v,n,k])=>`<button type="button" class="chip ${v===MIPM.f?"on":""}" aria-pressed="${v===MIPM.f}" onclick="mipSetM({f:'${v}'})">${n} ${k}</button>`).join("")}</div>
+ ${scope?`<div class="mi-flt"><span class="chip on">${esc(MIPM.sec?"Sektor: "+MIPM.sec:"Cara: "+MCHM[MIPM.ch])}</span><button type="button" class="chip" onclick="mipSetM({sec:'',ch:''})">Hapus filter</button></div>`:""}
+ <div class="note mp-s">${esc(tx)}</div>${a.length?`<div class="qas"><button type="button" class="qa pri" onclick="copyTxt(this,CP_TXT)">${IC_COPY} Salin ringkasan</button></div><input type="search" class="mp-q" aria-label="Cari isu" placeholder="Cari isu, sektor, atau isi mitigasi…" autocomplete="off" oninput="MIPM.q=this.value;MIPM.n=20;mipListM()"><div id="mp-l"></div>`:""}`);mipListM()}
+const mipHayM=x=>[x.judul,mSecM(x),x.mit,x.penj,x.stake,mDirM(x).join(" ")].join(" ").toLowerCase();
+function mipListM(){const el=$("#mp-l");if(!el)return;const q=MIPM.q.trim().toLowerCase(),G=q?MIGM.map(g=>({...g,a:g.a.filter(x=>mipHayM(x).includes(q)||g.n.toLowerCase().includes(q))})).filter(g=>g.a.length):MIGM;MIPM.G=G;
+ el.innerHTML=G.length?`<div class="card">${G.slice(0,MIPM.n).map((g,i)=>{const c={d:0,p:0,b:0};g.a.forEach(x=>c[mGrpM(x)]++);return `<details class="exp"${q||G.length==1?" open":""}><summary><span><b>${esc(g.n)}</b><div class="s">${esc([c.d&&c.d+" sudah",c.p&&c.p+" proses",c.b&&c.b+" belum"].filter(Boolean).join(" · "))}</div></span><span class="badge b-mu">${g.a.length} isu</span></summary><div class="mp-d">${g.a.map(x=>{const gp=mGrpM(x),ch=mChM(x).map(k=>MCHM[k].toLowerCase());return `<button type="button" class="li" onclick="mipOpenM('${esc(x.id)}')"><i class="dot" style="background:${MGCM[gp]}"></i><div class="grow"><b>${esc(MENUS.mit.ti(x))}</b><small>${esc([MIPM.tab=="bln"?mSecM(x):(x.tgl?fd(x.tgl):x.tgltx||""),ch.length?"lewat "+ch.join(" dan "):gp=="b"&&mWaitM(x)?"menunggu "+mWaitM(x)+" hari":x.status].filter(Boolean).join(" · "))}</small></div></button>`}).join("")}</div></details>`}).join("")}</div>`+(G.length>MIPM.n?`<button type="button" class="chip mp-m" onclick="MIPM.n+=40;mipListM()">Tampilkan lebih banyak (${G.length-MIPM.n})</button>`:""):'<div class="empty">Tidak ada isu yang cocok.</div>'}
+function mipOpenM(id){MIPM.back=1;openItem("mit",id)}
+
 function render(){
   const app=$("#app");
   if(A.boot){app.innerHTML=`<div class="wrap"><div class="empty"><span class="spin"></span></div></div>`;return}
