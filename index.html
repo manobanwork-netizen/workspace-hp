@@ -958,11 +958,7 @@ pArsip=function(k){
   if(A.sg.arsip_surat==="list")return _pArsip0(k).replace('<input type="search"',dfSegH("arsip_surat")+'<input type="search"');
   return dfSurat(k);
 };
-pList=function(){
-  if(A.menu!=="dispo"){A.dof="";return _pList0()}
-  if(A.sg.dispo==="list")return _pList0().replace('<input type="search"',dfSegH("dispo")+'<input type="search"');
-  return dfDispo();
-};
+pList=function(){A.dof="";return _pList0()};
 
 /* ---------- documentation ---------- */
 const dokHref=p=>{p=(p||"").trim();return !p?"":/^https?:\/\//i.test(p)?p:/^[a-z][a-z0-9+.-]*:/i.test(p)?"":"https://"+p};
