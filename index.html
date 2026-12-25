@@ -379,6 +379,33 @@ html body #mp-l summary>span:first-child{min-width:0;overflow-wrap:anywhere}
 .pfs .mp-tn .chip{padding:9px 4px;gap:3px;font-size:11.5px;min-width:0}
 .pfs .mp-tn .chip .pfi{font-size:13px}
 
+.hp-ic{width:16px;height:16px;flex:none;vertical-align:-3px}
+.badge.hp-wait{background:#fff1de;color:#a35f08;gap:4px}.badge.hp-wait .hp-ic{width:13px;height:13px}
+.hp-eb{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:44px;padding:0 18px;border-radius:14px;background:var(--ac);color:#fff;font-weight:700;font-size:14px;margin:12px 8px 0 0;box-shadow:0 8px 18px -10px rgba(91,103,234,.6)}
+.hp-lb{font-weight:700;font-size:13px;margin:18px 0 8px}
+.hp-st{display:flex;flex-wrap:wrap;gap:8px}
+.hp-st button{min-height:40px;padding:0 13px;border-radius:12px;border:1.5px solid var(--bd);font-weight:700;font-size:13px;color:var(--mu);background:var(--sf)}
+.hp-st button.on{border-color:var(--ac);background:var(--acs);color:var(--ac)}
+.hp-lk{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.hp-pi{width:40px;height:46px;border-radius:12px;background:var(--sf2);display:flex;align-items:center;justify-content:center;color:var(--ac);flex:none}.hp-pi .hp-ic{width:20px;height:20px}
+.hp-in{flex:1;min-width:0;border:1.5px solid var(--bd);border-radius:12px;padding:4px 11px 5px;background:var(--sf)}
+.hp-in:focus-within{border-color:var(--ac)}
+.hp-in small{display:block;font-size:11px;font-weight:700;color:var(--mu)}
+.hp-in input{width:100%;border:0;outline:0;padding:0;font-size:15px;background:none;min-width:0}
+.hp-in:has(input.bad){border-color:#ef5b6a}
+.hp-ps{width:46px;height:46px;border-radius:12px;background:var(--sf2);display:flex;align-items:center;justify-content:center;color:var(--ac);flex:none}
+.hp-er{color:#d23a4b;font-size:12px;font-weight:600;margin:-3px 0 8px 48px}
+.hp-ta{width:100%;border:1.5px solid var(--bd);border-radius:12px;padding:10px 12px;font:inherit;resize:none;background:var(--sf)}
+.hp-ta:focus{outline:none;border-color:var(--ac)}
+.hp-note{color:var(--mu);font-size:12px;margin:14px 2px 0}
+.hp-ft{display:flex;gap:8px;position:sticky;bottom:0;background:var(--sf);padding:12px 0 4px;margin-top:8px;border-top:1px solid var(--bd)}
+.hp-b{flex:1;height:46px;border-radius:14px;background:var(--sf2);font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.hp-b.p{background:var(--ac);color:#fff}.hp-b:disabled{opacity:.45}
+.hp-bn{display:flex;gap:8px;align-items:flex-start;background:#fff1de;color:#a35f08;border-radius:16px;padding:10px 12px;font-size:12.5px;font-weight:600;margin:0 0 12px;line-height:1.45}
+#hp-toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(10px);background:#151b3f;color:#fff;padding:10px 14px;border-radius:14px;font-size:13px;font-weight:600;opacity:0;transition:.2s;z-index:80;pointer-events:none;max-width:90vw;text-align:center}
+#hp-toast.on{opacity:1;transform:translateX(-50%)}
+.hp-links{margin:10px 0 0}.hp-links a{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--bd);text-decoration:none;font-weight:600;font-size:13.5px}
+
 </style>
 </head>
 <body>
@@ -463,7 +490,7 @@ async function openEnv(env,K){
   return JSON.parse(td.decode(await crypto.subtle.decrypt({name:"AES-CBC",iv},K.enc,ct)));
 }
 const keyFrom=t=>{const m=String(t||"").match(/[#&?]k=([A-Za-z0-9_-]{40,})/);return m?m[1]:""};
-const setData=d=>{A.data=d;A.at=d.at||"";A.log=null;A.sheet=null;A.sheetErr=""};
+const setData=d=>{d=hpOverlay(d);A.data=d;setTimeout(hpSend,800);A.at=d.at||"";A.log=null;A.sheet=null;A.sheetErr=""};
 const syncH=()=>{const t=A.at&&new Date(A.at.replace(" ","T")).getTime();return t?Math.floor((Date.now()-t)/36e5):0};
 const agoTxt=h=>h<24?h+" jam lalu":Math.floor(h/24)+" hari lalu";
 const oldSync=()=>{const t=A.at&&new Date(A.at.replace(" ","T")).getTime();return t?Math.floor((Date.now()-t)/864e5):0};
@@ -525,7 +552,7 @@ function stIcon(k,n){
   if(c=="done")return svg(`<circle cx="8" cy="8" r="7" fill="${col}"/><path d="M4.8 8.2l2.1 2.1 4.3-4.4" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>`);
   return svg(`<circle cx="8" cy="8" r="5.8" fill="none" stroke="${col}" stroke-width="1.6"/><path d="M8 8V4a4 4 0 11-3.5 6z" fill="${col}"/>`);
 }
-const pill=(k,r)=>r.status?`<span class="pill st" style="--c:${stCol(k,r.status)}">${stIcon(k,r.status)}${esc(r.status)}</span>`:"";
+const pill=(k,r)=>(r.status?`<span class="pill st" style="--c:${stCol(k,r.status)}">${stIcon(k,r.status)}${esc(r.status)}</span>`:"")+hpBadge(r);
 const IC_COPY='<svg class="mi" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',IC_PIN='<svg class="mi" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',IC_CAL='<svg class="mi" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg>';
 const IC_LINK=(sz=15)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;display:inline-block;flex:none"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`;
 const IC_FILE=(sz=15)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;display:inline-block;flex:none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h4"/></svg>`;
@@ -551,6 +578,8 @@ function openItem(k,id){
   if(k==="mit"&&MIPM.back){h+=`<button type="button" class="kx-back" onclick="mipDrawM()">← Ringkasan mitigasi</button>`;MIPM.back=0}
   h+=`<div class="s" style="margin:0 0 4px">${m.e} ${esc(m.t)}</div><div class="sh-t">${esc(m.ti(r))}</div>`;
   h+=`<div class="row" style="margin-top:10px;flex-wrap:wrap">${pill(k,r)}${d&&d.n<=3?`<span class="badge ${d.c}">${d.t}</span>`:""}</div>`;
+  if(hpCan(k))h+=`<button type="button" class="hp-eb" onclick="hpEdit('${k}','${esc(r.id)}')">${hpI("edit")}Edit</button>`;
+  if(k==="konten")h+=hpLinks(r);
   const kv=[];
   m.f.forEach(([f,l])=>{let v=r[f];if(Array.isArray(v))v=v.join(", ");if(v==null||v==="")return;if(/^(tgl|dl|deadline|tgl1|tgl2)$/.test(f))v=fd(v);kv.push([l,v])});
   if(m.rng&&r.tgl1)kv.unshift(["Tanggal",dtxt(k,r)]);
@@ -866,7 +895,7 @@ function pList(){
     if(A.sg[k]==="rep")return h+(k==="konten"?kReport():k==="mit"?mitReport():rReport())+`</div>`}
   const base=filtered(k),list=base.filter(r=>A.flt==="semua"?true:A.flt==="aktif"?!isDone(k,r):r.status===A.flt);
   sortRows(k,list,A.flt==="aktif"?"old":"new");
-  h+=searchFilter(k,"Cari "+m.t+"…");
+  h+=(HPK[k]?hpBanner():"")+searchFilter(k,"Cari "+m.t+"…");
   h+=list.length?list.slice(0,A.mn).map(r=>itemCard(k,r)).join("")+moreBtn(list.length):`<div class="empty">${A.flt==="aktif"&&base.length?"Tidak ada yang aktif.<br>Ketuk <b>Semua</b> untuk melihat riwayat.":"Tidak ada data yang cocok."}</div>`;
   return h+`</div>`;
 }
@@ -1232,6 +1261,73 @@ const mipHayM=x=>[x.judul,mSecM(x),x.mit,x.penj,x.stake,mDirM(x).join(" ")].join
 function mipListM(){const el=$("#mp-l");if(!el)return;const q=MIPM.q.trim().toLowerCase(),G=q?MIGM.map(g=>({...g,a:g.a.filter(x=>mipHayM(x).includes(q)||g.n.toLowerCase().includes(q))})).filter(g=>g.a.length):MIGM;MIPM.G=G;
  el.innerHTML=G.length?`<div class="card">${G.slice(0,MIPM.n).map((g,i)=>{const c={d:0,p:0,b:0};g.a.forEach(x=>c[mGrpM(x)]++);return `<details class="exp"${q||G.length==1?" open":""}><summary><span class="pf-row"><span class="pf-gi">${pfIM(MIPM.tab=="bln"?"calendar-event":pfSecM(g.n))}</span><span><b>${esc(g.n)}</b>${pfTgM([c.d&&["circle-check","ok",c.d+" sudah"],c.p&&["clock","wa",c.p+" proses"],c.b&&["alert-circle","no",c.b+" belum"]])}</span></span><span class="badge b-mu">${g.a.length} isu</span></summary><div class="mp-d">${g.a.map(x=>{const gp=mGrpM(x),ch=mChM(x).map(k=>MCHM[k].toLowerCase());return `<button type="button" class="li" onclick="mipOpenM('${esc(x.id)}')">${pfIM(gp=="d"?"circle-check":gp=="p"?"clock":"alert-circle","pf-si pf-t-"+(gp=="d"?"ok":gp=="p"?"wa":"no"))}<div class="grow"><b>${esc(MENUS.mit.ti(x))}</b><small>${esc([MIPM.tab=="bln"?mSecM(x):(x.tgl?fd(x.tgl):x.tgltx||""),ch.length?"lewat "+ch.join(" dan "):gp=="b"&&mWaitM(x)?"menunggu "+mWaitM(x)+" hari":x.status].filter(Boolean).join(" · "))}</small></div></button>`}).join("")}</div></details>`}).join("")}</div>`+(G.length>MIPM.n?`<button type="button" class="chip mp-m" onclick="MIPM.n+=40;mipListM()">Tampilkan lebih banyak (${G.length-MIPM.n})</button>`:""):'<div class="empty">Tidak ada isu yang cocok.</div>'}
 function mipOpenM(id){MIPM.back=1;openItem("mit",id)}
+
+/* ---------- Edit dari HP: editan disimpan di HP, dikirim ke antrian, masuk ke Mac saat aplikasinya jalan ---------- */
+const HPK={konten:"Konten",rilis:"Press Release",task:"Task"};
+const HPL=["Instagram Post","Instagram Reels","Instagram Story","TikTok","YouTube"];
+const HPLB={"Instagram Post":"IG Post","Instagram Reels":"Reels","Instagram Story":"IG Story","TikTok":"TikTok","YouTube":"YouTube"};
+const HPDOM={"Instagram Post":/instagram\./i,"Instagram Reels":/instagram\./i,"Instagram Story":/instagram\./i,"TikTok":/tiktok\./i,"YouTube":/youtu\.?be/i};
+const HPIC={ig:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/>',tt:'<path d="M15 3v10.5a4.5 4.5 0 1 1-4.5-4.5"/><path d="M15 3c.4 2.6 2.3 4.5 5 4.8"/>',yt:'<rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/>',edit:'<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4"/><path d="M13.5 6.5l4 4"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',check:'<path d="M5 12l5 5 9-10"/>',paste:'<rect x="8" y="3" width="8" height="4" rx="1"/><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>'};
+const hpI=(n,c)=>`<svg class="hp-ic ${c||""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${HPIC[n]}</svg>`;
+const hpPi=p=>hpI(p.startsWith("Instagram")?"ig":p=="TikTok"?"tt":"yt");
+function hpQ(){try{return JSON.parse(localStorage.getItem("hpq")||"[]")}catch(e){return[]}}
+function hpQs(a){try{localStorage.setItem("hpq",JSON.stringify(a))}catch(e){}}
+const hpPend=id=>hpQ().some(o=>o.iid===id);
+const hpBadge=r=>r&&r.id&&hpPend(r.id)?`<span class="badge hp-wait">${hpI("clock")}Menunggu Mac</span>`:"";
+const hpCan=k=>!!(HPK[k]&&A.data&&A.data.w&&A.data.w.t&&A.K);
+function hpToast(t){let e=document.getElementById("hp-toast");if(!e){e=document.createElement("div");e.id="hp-toast";e.setAttribute("role","status");document.body.appendChild(e)}e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2600)}
+function hpUrls(t){return (String(t||"").match(/https?:\/\/[^\s"'<>]+/gi)||[]).map(u=>u.replace(/[),.;]+$/,""))}
+function hpErr(p,v){v=String(v||"").trim();if(!v)return"";if(!/^https?:\/\//i.test(v))return"Link harus diawali https://";if(p&&HPDOM[p]&&!HPDOM[p].test(v))return"Sepertinya bukan link "+HPLB[p]+".";return""}
+/* data dari Mac + editan yang belum masuk */
+function hpOverlay(d){try{const done=new Set(d.done||[]);let q=hpQ();const q2=q.filter(o=>!done.has(o.id));if(q2.length!=q.length){hpQs(q2);if(q.length&&!q2.length)setTimeout(()=>hpToast("Semua editan dari HP sudah masuk ke Mac."),300)}
+ q2.forEach(o=>{const it=((d.S||{})[o.k]||[]).find(x=>x.id===o.iid);if(it)Object.assign(it,JSON.parse(JSON.stringify(o.set)))})}catch(e){}return d}
+/* kunci untuk mengunci editan, sama dengan Mac */
+async function hpKeys(){const raw=await kvGet("raw");if(!raw)throw new Error("key");const kb=U64(raw),h=async p=>new Uint8Array(await crypto.subtle.digest("SHA-256",new Uint8Array([...te.encode(p),...kb])));
+ return{enc:await crypto.subtle.importKey("raw",await h("enc"),"AES-CBC",false,["encrypt"]),mac:await crypto.subtle.importKey("raw",await h("mac"),{name:"HMAC",hash:"SHA-256"},false,["sign"])}}
+const hpB64=u=>{let s="";const a=new Uint8Array(u);for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return btoa(s)};
+async function hpSeal(obj,K){const iv=crypto.getRandomValues(new Uint8Array(16)),ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-CBC",iv},K.enc,te.encode(JSON.stringify(obj)))),buf=new Uint8Array(16+ct.length);buf.set(iv);buf.set(ct,16);
+ return{v:2,iv:hpB64(iv),ct:hpB64(ct),mac:hpB64(await crypto.subtle.sign("HMAC",K.mac,buf))}}
+let HPSEND=0;
+async function hpSend(){if(HPSEND||!navigator.onLine)return;const w=A.data&&A.data.w;if(!w||!w.t)return;let q=hpQ().filter(o=>!o.sent);if(!q.length)return;HPSEND=1;
+ try{const K=await hpKeys();for(const o of q){const env=await hpSeal({id:o.id,t:o.t,k:o.k,iid:o.iid,set:o.set,base:o.base},K),name="inbox/"+o.t.replace(/\D/g,"")+"-"+o.id+".json";
+  const r=await fetch(`https://api.github.com/repos/${w.u}/${w.r}/contents/${name}`,{method:"PUT",headers:{"Authorization":"Bearer "+w.t,"Accept":"application/vnd.github+json","Content-Type":"application/json"},body:JSON.stringify({message:"editan HP",content:btoa(unescape(encodeURIComponent(JSON.stringify(env)))),branch:w.b||"main"})});
+  if(r.status==201||r.status==200||r.status==422){const a=hpQ();const x=a.find(y=>y.id===o.id);if(x){x.sent=1;hpQs(a)}}else throw new Error("http "+r.status)}
+  setTimeout(()=>refresh(true),120000)}
+ catch(e){}finally{HPSEND=0;render()}}
+window.addEventListener("online",()=>hpSend());
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){hpSend();if(hpQ().length)refresh(true)}});
+/* form edit */
+let HPE=null;
+function hpEdit(k,id){const r=byId(k,id);if(!r)return;const pl=[].concat(r.platform||[]).slice().sort((a,b)=>HPL.indexOf(a)-HPL.indexOf(b));
+ HPE={k,id,st:r.status||"",pubs:JSON.parse(JSON.stringify(r.pubs||{})),pub:r.pub||"",notes:r.notes||"",pl,qty:r.qty||{}};
+ const sts=ST(k).map(s=>s.n);if(HPE.st&&!sts.includes(HPE.st))sts.unshift(HPE.st);
+ let h=`<div class="grab"></div><div class="s" style="margin:0 0 4px">${hpI("edit")} Edit ${esc(HPK[k].toLowerCase())}</div><div class="sh-t" style="font-size:18px">${esc(MENUS[k].ti(r))}</div>`;
+ h+=`<div class="hp-lb">Status</div><div class="hp-st" role="radiogroup" aria-label="Status">${sts.map(s=>`<button type="button" role="radio" aria-checked="${s==HPE.st}" class="${s==HPE.st?"on":""}" data-s="${esc(s)}" onclick="hpSt(this)">${esc(s)}</button>`).join("")}</div>`;
+ if(k=="konten"){h+=`<div class="hp-lb">Link publikasi</div>`;
+  if(!pl.length)h+=`<div class="empty" style="padding:14px">Platform belum dipilih. Pilih platform dari Mac dulu.</div>`;
+  else pl.forEach(p=>{const q=Math.max(1,+HPE.qty[p]||1),n=Math.max(q,(HPE.pubs[p]||[]).length);for(let i=0;i<n;i++){const v=(HPE.pubs[p]||[])[i]||"";h+=`<div class="hp-lk"><span class="hp-pi">${hpPi(p)}</span><div class="hp-in"><small>${esc(HPLB[p])}${n>1?" "+(i+1):""}${p=="Instagram Story"?" · opsional":""}</small><input type="url" inputmode="url" autocomplete="off" autocapitalize="off" data-p="${esc(p)}" data-i="${i}" value="${esc(v)}" placeholder="Tempel link ${esc(HPLB[p])}" oninput="hpLk(this)"></div><button type="button" class="hp-ps" onclick="hpPaste(this)" aria-label="Tempel dari clipboard">${hpI("paste")}</button></div><div class="hp-er" hidden></div>`}})}
+ if(k=="rilis"){const txt=HPE.pub&&!/^https?:\/\//i.test(HPE.pub);h+=`<div class="hp-lb">Link publikasi</div>`+(txt?`<div class="empty" style="padding:14px">Kolom link berisi teks. Ubah dari Mac.</div>`:`<div class="hp-lk"><span class="hp-pi">${hpI("ig")}</span><div class="hp-in"><small>Link berita</small><input type="url" inputmode="url" autocomplete="off" autocapitalize="off" data-f="pub" value="${esc(HPE.pub)}" placeholder="Tempel link publikasi" oninput="hpLk(this)"></div><button type="button" class="hp-ps" onclick="hpPaste(this)" aria-label="Tempel dari clipboard">${hpI("paste")}</button></div><div class="hp-er" hidden></div>`)}
+ if(k=="task")h+=`<div class="hp-lb">Catatan</div><textarea class="hp-ta" rows="4" placeholder="Catatan singkat" oninput="HPE.notes=this.value">${esc(HPE.notes)}</textarea>`;
+ h+=`<p class="hp-note">Editan tersimpan di HP dan masuk ke data di Mac saat aplikasi di Mac berjalan.</p><div class="hp-ft"><button type="button" class="hp-b" onclick="openItem('${k}','${esc(id)}')">Batal</button><button type="button" class="hp-b p" id="hp-sv" onclick="hpSave()">${hpI("check")}Simpan</button></div>`;
+ showSheet(h)}
+function hpSt(b){HPE.st=b.dataset.s;b.parentNode.querySelectorAll("button").forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-checked",on)})}
+function hpLk(inp){const p=inp.dataset.p,v=inp.value;if(p){const i=+inp.dataset.i;(HPE.pubs[p]=HPE.pubs[p]||[])[i]=v}else HPE.pub=v;
+ const e=hpErr(p,v),er=inp.closest(".hp-lk").nextElementSibling;inp.classList.toggle("bad",!!e);er.hidden=!e;er.textContent=e;const sv=$("#hp-sv");if(sv)sv.disabled=!!document.querySelector("#sheet input.bad")}
+async function hpPaste(b){const inp=b.parentNode.querySelector("input");try{const t=(await navigator.clipboard.readText()||"").trim(),u=hpUrls(t)[0]||t;inp.value=u;hpLk(inp)}catch(e){inp.focus();hpToast("Tekan lama kotak link lalu pilih Tempel.")}}
+const hpNow=()=>{const d=new Date(),p=x=>String(x).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds())};
+function hpSave(){if(document.querySelector("#sheet input.bad"))return;const r=byId(HPE.k,HPE.id);if(!r)return;const set={},base={};
+ if(HPE.st&&HPE.st!=(r.status||"")){set.status=HPE.st;base.status=r.status||""}
+ if(HPE.k=="konten"){const n={};Object.keys(HPE.pubs).forEach(p=>{const a=(HPE.pubs[p]||[]).map(x=>String(x||"").trim());while(a.length&&!a[a.length-1])a.pop();if(a.length)n[p]=a});if(JSON.stringify(n)!=JSON.stringify(r.pubs||{})){set.pubs=n;base.pubs=r.pubs||{}}}
+ if(HPE.k=="rilis"&&String(HPE.pub).trim()!=(r.pub||"")){set.pub=String(HPE.pub).trim();base.pub=r.pub||""}
+ if(HPE.k=="task"&&HPE.notes.trim()!=(r.notes||"").trim()){set.notes=HPE.notes.trim();base.notes=r.notes||""}
+ if(!Object.keys(set).length){hpToast("Tidak ada yang berubah.");return openItem(HPE.k,HPE.id)}
+ const q=hpQ(),old=q.find(o=>o.iid===HPE.id&&o.k===HPE.k&&!o.sent);
+ if(old){Object.keys(set).forEach(f=>{if(!(f in old.base))old.base[f]=base[f];old.set[f]=set[f]});old.t=hpNow()}
+ else q.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),t:hpNow(),k:HPE.k,iid:HPE.id,set,base,sent:0});
+ hpQs(q);Object.assign(r,JSON.parse(JSON.stringify(set)));const k=HPE.k,id=HPE.id;HPE=null;render();openItem(k,id);hpToast("Tersimpan di HP, menunggu Mac.");hpSend()}
+function hpBanner(){const q=hpQ();if(!q.length)return"";const un=q.filter(o=>!o.sent).length;return `<div class="hp-bn">${hpI("clock")}<span>${q.length} editan menunggu Mac.${un?" "+un+" belum terkirim, dikirim otomatis saat ada internet.":" Masuk otomatis begitu aplikasi di Mac jalan."}</span></div>`}
+function hpLinks(r){const pl=[].concat(r.platform||[]).slice().sort((a,b)=>HPL.indexOf(a)-HPL.indexOf(b)),ps=r.pubs||{};const a=pl.flatMap(p=>(ps[p]||[]).filter(u=>/^https?:/i.test(u)).map((u,i,arr)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${hpPi(p)}${esc(HPLB[p])}${arr.length>1?" "+(i+1):""} ↗</a>`));
+ return a.length?`<div class="hp-links">${a.join("")}</div>`:""}
 
 /* @@MFX popup ringkasan & tampilan seragam (versi HP) */
 const PFIM={"shield-check":"<path d=\"M11.46 20.846a12 12 0 0 1 -7.96 -14.846a12 12 0 0 0 8.5 -3a12 12 0 0 0 8.5 3a12 12 0 0 1 -.09 7.06\" /> <path d=\"M15 19l2 2l4 -4\" />","news":"<path d=\"M16 6h3a1 1 0 0 1 1 1v11a2 2 0 0 1 -4 0v-13a1 1 0 0 0 -1 -1h-10a1 1 0 0 0 -1 1v12a3 3 0 0 0 3 3h11\" /> <path d=\"M8 8l4 0\" /> <path d=\"M8 12l4 0\" /> <path d=\"M8 16l4 0\" />","calendar":"<path d=\"M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12z\" /> <path d=\"M16 3v4\" /> <path d=\"M8 3v4\" /> <path d=\"M4 11h16\" /> <path d=\"M11 15h1\" /> <path d=\"M12 15v3\" />","category":"<path d=\"M4 4h6v6h-6z\" /> <path d=\"M14 4h6v6h-6z\" /> <path d=\"M4 14h6v6h-6z\" /> <path d=\"M17 17m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\" />","tags":"<path d=\"M3 8v4.172a2 2 0 0 0 .586 1.414l5.71 5.71a2.41 2.41 0 0 0 3.408 0l3.592 -3.592a2.41 2.41 0 0 0 0 -3.408l-5.71 -5.71a2 2 0 0 0 -1.414 -.586h-4.172a2 2 0 0 0 -2 2z\" /> <path d=\"M18 19l1.592 -1.592a4.82 4.82 0 0 0 0 -6.816l-4.592 -4.592\" /> <path d=\"M7 10h-.01\" />","list":"<path d=\"M9 6l11 0\" /> <path d=\"M9 12l11 0\" /> <path d=\"M9 18l11 0\" /> <path d=\"M5 6l0 .01\" /> <path d=\"M5 12l0 .01\" /> <path d=\"M5 18l0 .01\" />","circle-check":"<path d=\"M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\" /> <path d=\"M9 12l2 2l4 -4\" />","clock":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\" /> <path d=\"M12 7v5l3 3\" />","alert-circle":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\" /> <path d=\"M12 8v4\" /> <path d=\"M12 16h.01\" />","thumb-up":"<path d=\"M7 11v8a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1v-7a1 1 0 0 1 1 -1h3a4 4 0 0 0 4 -4v-1a2 2 0 0 1 4 0v5h3a2 2 0 0 1 2 2l-1 5a2 3 0 0 1 -2 2h-7a3 3 0 0 1 -3 -3\" />","minus":"<path d=\"M5 12l14 0\" />","thumb-down":"<path d=\"M7 13v-8a1 1 0 0 0 -1 -1h-2a1 1 0 0 0 -1 1v7a1 1 0 0 0 1 1h3a4 4 0 0 1 4 4v1a2 2 0 0 0 4 0v-5h3a2 2 0 0 0 2 -2l-1 -5a2 3 0 0 0 -2 -2h-7a3 3 0 0 0 -3 3\" />","file-text":"<path d=\"M14 3v4a1 1 0 0 0 1 1h4\" /> <path d=\"M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z\" /> <path d=\"M9 9l1 0\" /> <path d=\"M9 13l6 0\" /> <path d=\"M9 17l6 0\" />","search":"<path d=\"M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0\" /> <path d=\"M21 21l-6 -6\" />","chevron-down":"<path d=\"M6 9l6 6l6 -6\" />","leaf":"<path d=\"M5 21c.5 -4.5 2.5 -8 7 -10\" /> <path d=\"M9 18c6.218 0 10.5 -3.288 11 -12v-2h-4.014c-9 0 -11.986 4 -12 9c0 1 0 3 2 5h3z\" />","bottle":"<path d=\"M10 5h4v-2a1 1 0 0 0 -1 -1h-2a1 1 0 0 0 -1 1v2z\" /> <path d=\"M14 3.5c0 1.626 .507 3.212 1.45 4.537l.05 .07a8.093 8.093 0 0 1 1.5 4.694v6.199a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2v-6.2c0 -1.682 .524 -3.322 1.5 -4.693l.05 -.07a7.823 7.823 0 0 0 1.45 -4.537\" /> <path d=\"M7 14.803a2.4 2.4 0 0 0 1 -.803a2.4 2.4 0 0 1 2 -1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1a2.4 2.4 0 0 1 1 -.805\" />","plant-2":"<path d=\"M2 9a10 10 0 1 0 20 0\" /> <path d=\"M12 19a10 10 0 0 1 10 -10\" /> <path d=\"M2 9a10 10 0 0 1 10 10\" /> <path d=\"M12 4a9.7 9.7 0 0 1 2.99 7.5\" /> <path d=\"M9.01 11.5a9.7 9.7 0 0 1 2.99 -7.5\" />","tools-kitchen-2":"<path d=\"M19 3v12h-5c-.023 -3.681 .184 -7.406 5 -12zm0 12v6h-1v-3m-10 -14v17m-3 -17v3a3 3 0 1 0 6 0v-3\" />","armchair":"<path d=\"M5 11a2 2 0 0 1 2 2v2h10v-2a2 2 0 1 1 4 0v4a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-4a2 2 0 0 1 2 -2z\" /> <path d=\"M5 11v-5a3 3 0 0 1 3 -3h8a3 3 0 0 1 3 3v5\" /> <path d=\"M6 19v2\" /> <path d=\"M18 19v2\" />","coffee":"<path d=\"M3 14c.83 .642 2.077 1.017 3.5 1c1.423 .017 2.67 -.358 3.5 -1c.83 -.642 2.077 -1.017 3.5 -1c1.423 -.017 2.67 .358 3.5 1\" /> <path d=\"M8 3a2.4 2.4 0 0 0 -1 2a2.4 2.4 0 0 0 1 2\" /> <path d=\"M12 3a2.4 2.4 0 0 0 -1 2a2.4 2.4 0 0 0 1 2\" /> <path d=\"M3 10h14v5a6 6 0 0 1 -6 6h-2a6 6 0 0 1 -6 -6v-5z\" /> <path d=\"M16.746 16.726a3 3 0 1 0 .252 -5.555\" />","building-factory-2":"<path d=\"M3 21h18\" /> <path d=\"M5 21v-12l5 4v-4l5 4h4\" /> <path d=\"M19 21v-8l-1.436 -9.574a.5 .5 0 0 0 -.495 -.426h-1.145a.5 .5 0 0 0 -.494 .418l-1.43 8.582\" /> <path d=\"M9 17h1\" /> <path d=\"M14 17h1\" />","help-circle":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\" /> <path d=\"M12 16v.01\" /> <path d=\"M12 13a2 2 0 0 0 .914 -3.782a1.98 1.98 0 0 0 -2.414 .483\" />","calendar-event":"<path d=\"M4 5m0 2a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z\" /> <path d=\"M16 3l0 4\" /> <path d=\"M8 3l0 4\" /> <path d=\"M4 11l16 0\" /> <path d=\"M8 15h2v2h-2z\" />","file-description":"<path d=\"M14 3v4a1 1 0 0 0 1 1h4\" /> <path d=\"M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z\" /> <path d=\"M9 17h6\" /> <path d=\"M9 13h6\" />","brand-instagram":"<path d=\"M4 4m0 4a4 4 0 0 1 4 -4h8a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-8a4 4 0 0 1 -4 -4z\" /> <path d=\"M12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\" /> <path d=\"M16.5 7.5l0 .01\" />","messages":"<path d=\"M21 14l-3 -3h-7a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1h9a1 1 0 0 1 1 1v10\" /> <path d=\"M14 15v2a1 1 0 0 1 -1 1h-7l-3 3v-10a1 1 0 0 1 1 -1h2\" />","users":"<path d=\"M9 7m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\" /> <path d=\"M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2\" /> <path d=\"M16 3.13a4 4 0 0 1 0 7.75\" /> <path d=\"M21 21v-2a4 4 0 0 0 -3 -3.85\" />","hourglass":"<path d=\"M6.5 7h11\" /> <path d=\"M6.5 17h11\" /> <path d=\"M6 20v-2a6 6 0 1 1 12 0v2a1 1 0 0 1 -1 1h-10a1 1 0 0 1 -1 -1z\" /> <path d=\"M6 4v2a6 6 0 1 0 12 0v-2a1 1 0 0 0 -1 -1h-10a1 1 0 0 0 -1 1z\" />","world":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\" /> <path d=\"M3.6 9h16.8\" /> <path d=\"M3.6 15h16.8\" /> <path d=\"M11.5 3a17 17 0 0 0 0 18\" /> <path d=\"M12.5 3a17 17 0 0 1 0 18\" />","notebook":"<path d=\"M6 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-11a1 1 0 0 1 -1 -1v-14a1 1 0 0 1 1 -1m3 0v18\" /> <path d=\"M13 8l2 0\" /> <path d=\"M13 12l2 0\" />"};
