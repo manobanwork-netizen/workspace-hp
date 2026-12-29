@@ -1055,10 +1055,13 @@ function mxNarr(rs){const t=rs.length;if(!t)return null;const c=mxT3(rs),dm=MXT.
  const is=mxTop(mxCnt(rs,r=>r.Isu),3),s3=is.length?`Isu yang paling banyak diberitakan: ${is.map(([k,v])=>k+" ("+v+" berita)").join("; ")}.`:"Belum ada pemberitaan yang dikelompokkan ke dalam isu.";
  const ng=rs.filter(r=>r.Tone=="Negative"),ni=mxTop(mxCnt(ng,r=>r.Isu||"Tidak Dikelompokkan"),2),s4=ng.length?`Terdapat ${ng.length} pemberitaan negatif (${mxP(mxPct(ng.length,t))}), terutama terkait ${ni.map(([k,v])=>k+" ("+v+")").join(" dan ")}.`:"Tidak ada pemberitaan negatif pada periode ini.";return[s1,s2,s3,s4]}
 /* ===== Narasumber internal (Spokeperson 1/2) ===== */
+/* a: nama (di mana pun dalam sel); x: hanya bila persis sama; t: sebutan jabatan, berlaku dari tanggal s sampai e */
 const MXINT=[
-{n:"Faisol Riza",j:"Wakil Menteri Perindustrian",a:["faisol riza","faisol","wamenperin","wakil menteri perindustrian","wamen perindustrian"]},
-{n:"Muhammad Sarmuji",j:"Menteri Perindustrian",a:["sarmuji","menperin","menteri perindustrian"]},
-{n:"Putu Juli Ardika",j:"Direktur Jenderal Industri Agro",a:["putu juli ardika","putu juli","dirjen industri agro","direktur jenderal industri agro"]},
+{n:"Faisol Riza",j:"Wakil Menteri Perindustrian",a:["faisol riza"],x:["faisol"],t:["wamenperin","wakil menteri perindustrian","wamen perindustrian"]},
+{n:"Muhammad Sarmuji",j:"Menteri Perindustrian",a:["sarmuji"],t:["menperin","menteri perindustrian"],s:"2026-10-01"},
+{n:"Agus Gumiwang Kartasasmita",j:"Menteri Perindustrian (s.d. September 2026)",a:["agus gumiwang","gumiwang"],t:["menperin","menteri perindustrian"],e:"2026-09-30"},
+{n:"Andi Rizaldi",j:"Direktur Jenderal Industri Agro",a:["andi rizaldi"],t:["dirjen industri agro","direktur jenderal industri agro"],s:"2026-12-14"},
+{n:"Putu Juli Ardika",j:"Direktur Jenderal Industri Agro (s.d. 13 Desember 2026)",a:["putu juli"],x:["putu"],t:["dirjen industri agro","direktur jenderal industri agro"],e:"2026-12-13"},
 {n:"Yulia Astuti",j:"Sekretaris Ditjen Industri Agro",a:["yulia astuti","sesditjen industri agro"]},
 {n:"Rr. Citra Rapati",j:"Direktur Industri Hasil Hutan dan Perkebunan",a:["citra rapati"]},
 {n:"Dyan Garneta Paramita Sari",j:"Direktur Industri Makanan, Hasil Laut, dan Perikanan",a:["dyan garneta","paramita sari"]},
@@ -1075,9 +1078,14 @@ const mxSpNorm=s=>String(s).toLowerCase().replace(/\(([^)]*)\)/g," $1 ").replace
 const mxSpEx=()=>{try{return JSON.parse(localStorage.getItem("mxSpInt")||"[]")}catch(e){return[]}};
 function mxSpAdd(i){const u=MXSPU[i];if(!u)return;const a=mxSpEx();if(!a.some(x=>x[0]==u[1]))a.push([u[1],u[0]]);try{localStorage.setItem("mxSpInt",JSON.stringify(a))}catch(e){}render()}
 function mxSpRm(i){const a=mxSpEx();a.splice(i,1);try{localStorage.setItem("mxSpInt",JSON.stringify(a))}catch(e){}render()}
+/* Sejak 14 Nov 2026 rekap Biro Humas menaruh kutipan di Spokeperson 2: kolom itu hanya dibaca bila isinya murni nama pejabat internal */
+const MXSP2="2026-11-14";
+function mxSpHit(nm,d){const w=" "+nm+" ",f=l=>(l||[]).some(a=>w.includes(" "+a+" "));return MXINT.find(o=>f(o.a)||(o.x||[]).includes(nm))||MXINT.find(o=>f(o.t)&&(d?(!o.s||d>=o.s)&&(!o.e||d<=o.e):!o.e))}
+const mxSpNama=v=>{const nm=mxSpNorm(v);return nm.split(" ").length<=5&&MXINT.some(o=>o.a.some(a=>nm.startsWith(a)||nm.endsWith(a))||(o.x||[]).includes(nm))};
+const mxSpSrc=r=>{const a=r["Spokeperson 1"],b=r["Spokeperson 2"];if(!b||(r.Date||"")<MXSP2)return[a,b];const s=String(b).split("|||").map(x=>x.trim()).filter(Boolean);return s.length&&s.every(mxSpNama)?[a,b]:[a]};
 function mxSpAll(rs){const ex=mxSpEx(),P=new Map(),U=new Map();
- rs.forEach(r=>{const seen=new Set();[r["Spokeperson 1"],r["Spokeperson 2"]].forEach(v=>mxSpSplit(v).forEach(tk=>{const nm=mxSpNorm(tk);if(nm.length<3||MXNUL.test(nm))return;
-  const w=" "+nm+" ",h=MXINT.find(o=>o.a.some(a=>w.includes(" "+a+" "))),e=h?null:ex.find(x=>w.includes(" "+x[0]+" "));let key,lab,jab="";
+ rs.forEach(r=>{const seen=new Set();mxSpSrc(r).forEach(v=>mxSpSplit(v).forEach(tk=>{const nm=mxSpNorm(tk);if(nm.length<3||MXNUL.test(nm))return;
+  const w=" "+nm+" ",h=mxSpHit(nm,r.Date),e=h?null:ex.find(x=>w.includes(" "+x[0]+" "));let key,lab,jab="";
   if(h){key=h.n;lab=h.n;jab=h.j}else if(e){key="x:"+e[0];lab=e[1]}else{if(!mxPerson(tk))return;const lb=tk.replace(/\s*\([^)]*\)\s*/g," ").replace(/\s+/g," ").trim(),k2=mxSpNorm(lb),u=U.get(k2)||[lb,k2,0,new Set()];if(!u[3].has(r)){u[3].add(r);u[2]++}U.set(k2,u);return}
   if(seen.has(key))return;seen.add(key);let o=P.get(key);if(!o){o={n:lab,j:jab,rows:[]};P.set(key,o)}o.rows.push(r)}))});
  return{P:[...P.values()].sort((a,b)=>b.rows.length-a.rows.length||a.n.localeCompare(b.n)),U:[...U.values()].sort((a,b)=>b[2]-a[2]||a[0].localeCompare(b[0]))}}
@@ -1149,7 +1157,7 @@ function mmGrp(rs){const m=new Map();
   const o=[...m.values()];o.forEach(g=>g.a.sort((x,y)=>(y.Date||"").localeCompare(x.Date||"")));
   return o.sort((x,y)=>y.a.length-x.a.length||(y.a[0].Date||"").localeCompare(x.a[0].Date||""))}
 function mmRg(a){const d=a.map(r=>r.Date).filter(Boolean).sort();return !d.length?"tanggal belum diisi":d[0]===d[d.length-1]?fd(d[0]):fd(d[0])+" sampai "+fd(d[d.length-1])}
-function mmIsuTx(g){const md=mxTop(mxCnt(g.a,r=>r["Media Name"]),99),sp=mxTop(mxCnt(g.a.flatMap(r=>[...new Set([r["Spokeperson 1"],r["Spokeperson 2"]].flatMap(mxSpSplit))].filter(x=>!MXNUL.test(mxSpNorm(x)))),x=>x),3),tn=mmTn(mxT3(g.a));
+function mmIsuTx(g){const md=mxTop(mxCnt(g.a,r=>r["Media Name"]),99),sp=mxTop(mxCnt(g.a.flatMap(r=>[...new Set(mxSpSrc(r).flatMap(mxSpSplit))].filter(x=>!MXNUL.test(mxSpNorm(x)))),x=>x),3),tn=mmTn(mxT3(g.a));
   return "Diberitakan "+g.a.length+" kali oleh "+md.length+" media, "+mmRg(g.a)+"."+(MMP.t||!tn?"":" Sentimen: "+tn+".")+(md.length?" Media terbanyak: "+mmLst(md,3)+".":"")+(sp.length?" Narasumber: "+sp.map(x=>x[0]).join(", ")+".":"")}
 function mmSumTx(all,rs,gs,lbl){
   const t=all.length,c=mxT3(all),n=rs.length;if(lbl==="Semua Periode")lbl="semua periode";
@@ -1190,7 +1198,7 @@ function mmBulan(all,rs){
 function openNews(i){
   const r=(window._news||[])[i];if(!r)return;let h=`<div class="grab"></div><div class="s" style="margin:0 0 4px">${mi(IC.rilis)} ${esc(r["Media Name"])}</div><div class="sh-t">${esc(r.Title)}</div>`;
   h+=`<div class="row" style="margin-top:10px"><span class="pill" style="--c:${MXC[r.Tone]||MXC.X}">${esc(MXTL[r.Tone]||"Tanpa tone")}</span></div>`;
-  const kv=[["Tanggal",fd(r.Date)],["Jenis media",r["Media Type"]],["Tier",r["Media Tier"]],["Kategori",r.Category],["Isu",r.Isu],["Narasumber",[r["Spokeperson 1"],r["Spokeperson 2"]].filter(Boolean).join(", ")],["Unit",r["Unit Eselon"]]].filter(x=>x[1]);
+  const kv=[["Tanggal",fd(r.Date)],["Jenis media",r["Media Type"]],["Tier",r["Media Tier"]],["Kategori",r.Category],["Isu",r.Isu],["Narasumber",[...new Set(mxSpSrc(r).flatMap(v=>String(v||"").split("|||")).map(x=>x.trim()).filter(Boolean))].join(", ")],["Unit",r["Unit Eselon"]]].filter(x=>x[1]);
   h+=`<dl class="kv">${kv.map(([l,v])=>`<dt>${esc(l)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`;
   if(/^https?:\/\//.test(r.Source||""))h+=`<a class="lnk" href="${esc(r.Source)}" target="_blank" rel="noopener">Buka berita ↗</a>`;
   $("#sheet").innerHTML=h;$("#sheet").scrollTop=0;$("#sbg").classList.add("on");$("#sheet").classList.add("on");
