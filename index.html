@@ -827,6 +827,7 @@ function summary(k,r){
   const L=[],add=(l,v)=>{if(v!=null&&String(v).trim()!=="")L.push(l?l+": "+v:String(v))},st=r.status||"";
   if(k==="rilis"){
     const terbit=terbitM("rilis",r)||/terbit/i.test(st);
+    if(terbitM("rilis",r)&&rkArts(r.id).length)return rkCovT(r,pfRgM); /* sama dengan Salin ringkasan di popup Coverage rilis */
     L.push("Rilis \""+(r.judul||"(tanpa judul)")+"\" "+(terbit?"terbit":batal(r)?"batal":"dijadwalkan")+(r.tgl?" tanggal "+fd(r.tgl):"")+(terbit?".":" (status: "+(st||"belum diisi")+")."));
     add("Link publikasi",url(r.pub)||"belum ada");
     const c=rilStats(r.id);
@@ -847,7 +848,7 @@ function summary(k,r){
   else if(k==="task"){L.push("Task: "+(r.judul||""));add("Deadline",fd(r.deadline));add("Status",st);const d=r.dispo&&byId("dispo",r.dispo);if(d)add("Dari disposisi",d.perihal);add("Catatan",r.notes);add("Link",url(r.link))}
   else if(k==="pameran"){L.push("Pameran: "+(r.nama||""));add("Tanggal",dtxt(k,r));add("Lokasi",r.lokasi);add("Status",st);add("Catatan",r.notes)}
   else if(k==="rapat"){L.push("Rapat: "+(r.judul||""));add("Tanggal",fd(r.tgl));add("Status",st);add("Notulen",url(r.notul));add("Catatan",r.notes)}
-  else if(k==="konten"){L.push("Konten: "+(r.judul||""));add(terbitM(k,r)?"Tayang":"Rencana tayang",fd(r.tgl));add("Platform",[].concat(r.platform||[]).join(", "));add("Status",st);add("Link unggahan",url(r.pub))}
+  else if(k==="konten"){L.push("Konten: "+(r.judul||""));add(terbitM(k,r)?"Tayang":"Rencana tayang",fd(r.tgl));const P=rkPl(r),lk=P.map(p=>rkLnk(r,p)).filter(Boolean);add("Platform",P.map(p=>RKL[p]+(rkQ(r,p)>1?" ("+rkQ(r,p)+" kali)":"")).join(", "));add("Status",st);if(terbitM(k,r)||P.some(p=>RK.links(r,p).length))add("Link",lk.join(", ")||url(r.pub))}
   else if(MENUS[k].arsip){L.push(MENUS[k].t+": "+(r.nama||""));add("Tanggal",fd(r.tgl));const t=(r.rels||[]).map(x=>{const o=byId(x.type,x.id);return o?MENUS[x.type].ti(o):""}).filter(Boolean);add("Terkait",t.join("; "))}
   else if(k==="dok"){L.push("Dokumentasi: "+(r.judul||""));add("Tanggal",fd(r.tgl));add("Link",url(r.link))}
   return L.join("\n");
