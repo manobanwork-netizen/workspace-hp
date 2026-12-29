@@ -313,6 +313,7 @@ html body .mp-a b{display:block;font-size:13px;font-weight:600;line-height:1.35;
 html body .mp-a small{display:block;margin-top:2px;font-size:12px;color:var(--mu)}
 html body .mp-a .grow{min-width:0;flex:1}
 html body .mp-t{flex:none;display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--mu)}
+html body .cvn{border:0;background:none;padding:6px 0;margin:-6px 0;font:inherit;font-weight:700;color:var(--ac);text-decoration:underline;text-underline-offset:2px}
 html body .mp-m{display:block;margin:10px auto;background:var(--acs);color:var(--ac);box-shadow:none;min-height:38px}
 html body #mp-l summary .badge{align-self:flex-start;flex:none}
 html body #mp-l summary>span:first-child{min-width:0;overflow-wrap:anywhere}
@@ -637,6 +638,7 @@ function openItem(k,id){
   if(rl.length)h+=`<h2>Terkait</h2>`+rl.map(([kk,o,lb])=>`<button class="card tap" style="padding:10px 12px" onclick="openItem('${kk}','${esc(o.id)}')"><div class="s" style="margin:0 0 2px">${esc(lb)}</div><div class="t">${esc(MENUS[kk].ti(o))}</div></button>`).join("");
   CP_TXT=summary(k,r);
   const qa=[`<button class="qa pri" onclick="copyTxt(this,CP_TXT)">${IC_COPY} Salin ringkasan</button>`];
+  if(k==="rilis"&&rilStats(r.id).count)qa.push(`<button class="qa" onclick="covPopM('${esc(r.id)}','item')">${pfIM("news")} Lihat coverage</button>`);
   if(k==="pameran"&&r.lokasi)qa.push(`<a class="qa" href="${esc(mapsU(r.lokasi))}" target="_blank" rel="noopener">${IC_PIN} Buka di Maps</a>`);
   if((k==="rapat"&&r.tgl)||(k==="pameran"&&r.tgl1))qa.push(`<button class="qa" onclick="addCal('${k}','${esc(r.id)}')">${IC_CAL} Tambah ke Kalender</button>`);
   h=h.replace('<dl class="kv">',`<div class="qas">${qa.join("")}</div><dl class="kv">`);if(!h.includes('class="qas"'))h+=`<div class="qas">${qa.join("")}</div>`;
@@ -709,6 +711,7 @@ function kMonPop(yy){
   const igDet=c=>IG.filter(p=>c[p]).map(p=>p.replace("Instagram ","")+" "+c[p]).join(" · ");
   const list=rows.filter(r=>r.tot).reverse().map(r=>`<button type="button" class="kx-r${r.m===cur&&y===A.ry?" on":""}" onclick="kMonOpen('${y}','${r.m}')"><div class="kx-rt"><b>${r.nm}</b><span>${r.tot} posting<small>dari ${r.uq} konten</small></span></div><div class="kx-rp">${PL.map(p=>{const n=p[0]==="ig"?r.ig:p[0]==="tt"?r.tt:r.yt;return `<span class="${n?"":"z"}"><i style="background:${p[2]}"></i>${p[1]} <b>${n}</b></span>`}).join("")}</div>${r.ig?`<small>Instagram: ${igDet(r.c)}</small>`:""}</button>`).join("");
   let h=`<div class="grab"></div><div class="sh-t">Rekap konten bulanan · ${y}</div><p class="rsub" style="margin-top:4px">${T?sum(rows,"uq")+" konten Tayang, di-mirroring jadi "+T+" posting. Paling ramai: "+best.nm+" ("+best.tot+" posting dari "+best.uq+" konten).":"Belum ada konten Tayang di tahun ini."}</p>`;
+  if(T)h+=`<div class="qas">${rkBtnM("rkTahun(KMY)","Salin ringkasan",1)}${rkBtnM("rkKonX(KMY)","Salin daftar konten")}</div>`;
   h+=`<div class="kx"><div class="kx-k">${cards}</div><div class="kx-ch"><div class="kx-lg">${PL.map(p=>`<span><i style="background:${p[2]}"></i>${p[1]}</span>`).join("")}</div><div class="kx-plot" style="height:${H+40}px">${cols}</div><p class="kx-n">Ketuk batang atau bulan di bawah untuk lihat daftar kontennya.</p></div>${list?`<div class="kx-l">${list}</div>`:""}<div class="kx-yr"><button type="button" onclick="kMonPop(${+y-1})">‹ ${+y-1}</button><button type="button" onclick="kMonPop(${+y+1})">${+y+1} ›</button></div></div>`;
   $("#sheet").innerHTML=h;$("#sheet").scrollTop=0;$("#sbg").classList.add("on");$("#sheet").classList.add("on")}
 function kMonOpen(y,m){A.ry=y;A.rm=m;A.pd="";keep();repPop("konten","all");const g=$("#sheet .grab");if(g)g.insertAdjacentHTML("afterend",`<button type="button" class="kx-back" onclick="kMonPop('${y}')">← Rekap bulanan</button>`)}
@@ -719,7 +722,7 @@ function repPop(type,key){
   if(type==="rilis"){
     const rs=rilList(key);
     title=key==="m"?"Rilis terbit "+bln:"Rilis terbit tahun "+y;sub=rs.length+" rilis berstatus Terbit";
-    rows=rs.map(l=>({id:l.id,det:1,judul:l.judul,tgl:l.tgl,jml:+l.cov?l.cov+" berita":"",url:link(l.pub),tag:"Detail",col:"#4a3f98"}));
+    if(A.sheet===null)loadSheet();rows=rs.map(l=>({id:l.id,det:1,judul:l.judul,tgl:l.tgl,jml:rkN(l)?rkN(l)+" berita":"coverage belum tercatat",cv:rkArts(l.id).length,url:link(l.pub),tag:"Detail",col:"#4a3f98"}));
   }else{
     const it=[];(S().konten||[]).forEach(k=>{if(!terbitM("konten",k)||(k.tgl||"").slice(0,7)!==ym)return;[].concat(k.platform||[]).forEach(p=>{const c=CHN.find(x=>x[0]===p);if(!c||(key!=="all"&&key!==p))return;it.push({judul:k.judul,tgl:k.tgl,n:(k.qty&&k.qty[p])||1,url:link(k.pub),tag:c[3],col:c[2]})})});
     it.sort((a,b)=>(b.tgl||"").localeCompare(a.tgl||""));const tot=it.reduce((s,x)=>s+x.n,0);
@@ -727,13 +730,67 @@ function repPop(type,key){
     rows=it.map(x=>({judul:x.judul,tgl:x.tgl,jml:x.n+" posting",url:x.url,tag:x.tag,col:x.col}));
   }
   let h=`<div class="grab"></div><div class="sh-t">${esc(title)}</div><p class="rsub" style="margin-top:4px">${esc(sub)}</p>`;
-  h+=rows.length?rows.map(r=>{const meta=esc(r.tgl?fd(r.tgl):"tanggal belum diisi")+(r.jml?" · "+esc(r.jml):"")+(r.url?"":" · link publikasi belum ada"),
+  RK_TX=!rows.length?"":type==="rilis"?rkRilis(rilList(key),key==="m"?bln:"tahun "+y):rkBulan(y,m,key==="all"?"":key);
+  if(RK_TX)h+=`<div class="qas">${rkBtnM("RK_TX","Salin ringkasan",1)}</div>`;
+  h+=rows.length?rows.map(r=>{const meta=esc(r.tgl?fd(r.tgl):"tanggal belum diisi")+(r.jml?" · "+(r.cv?`<button type="button" class="cvn" onclick="covPopM('${esc(r.id)}','rep')">${esc(r.jml)}</button>`:esc(r.jml)):"")+(r.url?"":" · link publikasi belum ada"),
     inner=`<div class="grow"><div class="t">${esc(r.judul||"(tanpa judul)")}</div><div class="s">${meta}</div></div><span class="pill" style="--c:${r.col}">${esc(r.tag)}</span>`;
     if(r.det){const tt=esc(r.judul||"(tanpa judul)");
       return `<div class="card rrow"><div class="grow">${r.url?`<a class="t" href="${esc(r.url)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">${tt}</a>`:`<div class="t">${tt}</div>`}<div class="s">${meta}</div></div><button class="pill dtl" onclick="rilDet('${esc(r.id)}')">Detail</button></div>`}
     return r.url?`<a class="card tap rrow" href="${esc(r.url)}" target="_blank" rel="noopener">${inner}</a>`:`<div class="card rrow">${inner}</div>`}).join(""):`<div class="empty">Belum ada data pada periode ini.</div>`;
   $("#sheet").innerHTML=h;$("#sheet").scrollTop=0;$("#sbg").classList.add("on");$("#sheet").classList.add("on");
 }
+/* ---------- Salin ringkasan rilis & konten + Coverage rilis (sama seperti di Mac) ---------- */
+const RK={get mn(){return MXB},tl:MXTL,rows:()=>{if(A.sheet===null)loadSheet();return mxRows()||[]},map:()=>((A.data&&A.data.MM&&A.data.MM.rilis_map)||{}),konten:()=>S().konten||[],ok:k=>terbitM("konten",k),links:(k,p)=>rkLinksM(k,p)};
+/* Hitungan & teks salinan. Bagian ini SAMA di index.html dan m.html; kalau diubah, ubah di keduanya. Media ditulis sebagai jumlah, bukan persentase. */
+const RKT=["Media Online","Media Cetak","Media TV"],RKP=["Instagram Post","Instagram Reels","Instagram Story","TikTok","YouTube"],RKL={"Instagram Post":"IG Post","Instagram Reels":"Reels","Instagram Story":"IG Story","TikTok":"TikTok","YouTube":"YouTube"};
+const rkTgl=s=>{const m=String(s||"").match(/^(\d{4})-(\d{2})-(\d{2})/);return m?+m[3]+" "+RK.mn[+m[2]-1]+" "+m[1]:"belum diisi"};
+const rkUrl=u=>/^https?:\/\//i.test(String(u||"").trim())?String(u).trim():"";
+const rkIsu=id=>((RK.map()[id]||{}).isus||[]).filter(Boolean);
+/* berita coverage: isu yang terhubung, tanpa berita Negative. Beberapa rilis sekaligus = tiap berita dihitung sekali */
+function rkArts(ids){const s=new Set([].concat(ids).flatMap(rkIsu));return s.size?RK.rows().filter(r=>s.has(r.Isu)&&r.Tone!=="Negative"):[]}
+const rkN=l=>rkIsu(l.id).length?rkArts(l.id).length:(+l.cov||0);
+function rkMed(a,extra){const n=RKT.map(t=>a.filter(x=>x["Media Type"]===t).length),o=a.length+(extra||0)-n.reduce((x,y)=>x+y,0);return RKT.map((t,i)=>t+" "+n[i]).join(", ")+(o>0?", tipe media belum tercatat "+o:"")}
+function rkRilis(rs,lbl){
+ const U=rkArts(rs.map(l=>l.id)),man=rs.reduce((n,l)=>n+(rkIsu(l.id).length?0:(+l.cov||0)),0),T=U.length+man;
+ return "Rilis Ditjen Industri Agro, "+lbl+"\nTotal rilis terbit: "+rs.length+"\nTotal pemberitaan: "+T+(T?" ("+rkMed(U,man)+")":"")+"\n\n"+rs.map((l,i)=>{const a=rkArts(l.id),n=rkN(l);
+  return (i+1)+". "+(l.judul||"(tanpa judul)")+"\nTanggal terbit: "+rkTgl(l.tgl)+"\nLink publikasi: "+(rkUrl(l.pub)||"belum ada")+"\nCoverage: "+(n?n+" pemberitaan"+(a.length?" ("+rkMed(a)+")":""):"belum tercatat")}).join("\n\n")}
+function rkCovS(l,rg){const a=rkArts(l.id),md=new Set(a.map(x=>x["Media Name"]).filter(Boolean)).size,c=t=>a.filter(x=>x.Tone===t).length;
+ return "Rilis \""+(l.judul||"(tanpa judul)")+"\" diberitakan "+a.length+" kali oleh "+md+" media, "+rg(a.map(x=>x.Date))+". Sentimen: positif "+c("Positive")+", netral "+c("Neutral")+". "+rkMed(a)+"."}
+function rkCovT(l,rg){return rkCovS(l,rg)+"\nTanggal terbit: "+rkTgl(l.tgl)+"\nLink publikasi: "+(rkUrl(l.pub)||"belum ada")+"\nCoverage oleh media:\n\n"+rkArts(l.id).sort((x,y)=>(x.Date||"").localeCompare(y.Date||"")).map((x,i)=>(i+1)+". "+(x["Media Name"]||"Media tidak diketahui")+": "+(rkUrl(x.Source)||"link belum ada")).join("\n")}
+const rkCell=v=>String(v==null?"":v).replace(/[\t\r\n]+/g," ").trim();
+const rkTsv=R=>R.map(r=>r.map(rkCell).join("\t")).join("\n");
+/* daftar berita per isu, ikut filter sentimen dan pencarian */
+function rkGrp(id,t,q){q=(q||"").trim().toLowerCase();const m=new Map();rkArts(id).forEach(a=>{if(t&&a.Tone!==t||q&&!((a.Title||"")+" "+(a["Media Name"]||"")+" "+a.Isu).toLowerCase().includes(q))return;(m.get(a.Isu)||m.set(a.Isu,[]).get(a.Isu)).push(a)});
+ return [...m].map(([n,a])=>({n,a:a.sort((x,y)=>(y.Date||"").localeCompare(x.Date||""))})).sort((x,y)=>y.a.length-x.a.length)}
+const rkCovX=G=>rkTsv([["Isu","Judul berita","Media","Tipe media","Tanggal","Sentimen","Link"]].concat(G.flatMap(g=>g.a.map(a=>[g.n,a.Title,a["Media Name"],a["Media Type"],a.Date?rkTgl(a.Date):"",RK.tl[a.Tone]||"",rkUrl(a.Source)||"belum ada"]))));
+/* konten: hanya yang tayang (Cancel tidak ikut) dan sudah punya platform, sama dengan Rekap konten bulanan */
+const rkPl=(k,only)=>RKP.filter(p=>[].concat(k.platform||[]).includes(p)&&(!only||p===only)),rkQ=(k,p)=>(k.qty&&+k.qty[p])||1;
+const rkKon=(y,m,only)=>RK.konten().filter(k=>RK.ok(k)&&(k.tgl||"").slice(0,7)===y+"-"+m&&rkPl(k,only).length).sort((a,b)=>(a.tgl||"").localeCompare(b.tgl||""));
+function rkSum(ks,only){const c={};RKP.forEach(p=>c[p]=0);ks.forEach(k=>rkPl(k,only).forEach(p=>c[p]+=rkQ(k,p)));const ig=c[RKP[0]]+c[RKP[1]]+c[RKP[2]];return {c,ig,tt:c.TikTok,yt:c.YouTube,tot:ig+c.TikTok+c.YouTube}}
+/* IG Story opsional: hanya ditulis kalau link-nya ada */
+const rkLnk=(k,p)=>{const l=RK.links(k,p),n=rkQ(k,p);if(!l.length)return p==="Instagram Story"?"":RKL[p]+" belum ada";return RKL[p]+" "+l.join(" ; ")+(l.length<n&&p!=="Instagram Story"?" ("+(n-l.length)+" link belum ada)":"")};
+function rkBulan(y,m,only){const ks=rkKon(y,m,only),s=rkSum(ks,only);if(!ks.length)return "";
+ return "Konten Media Sosial Ditjen Industri Agro"+(only?" ("+only+")":"")+", "+RK.mn[+m-1]+" "+y+"\nTotal konten tayang: "+ks.length+"\nTotal posting: "+s.tot+(only?"":" (Instagram "+s.ig+", TikTok "+s.tt+", YouTube "+s.yt+")")+"\n\n"+ks.map((k,i)=>{const P=rkPl(k,only),lk=P.map(p=>rkLnk(k,p)).filter(Boolean);
+  return (i+1)+". "+(k.judul||"(tanpa judul)")+"\nTanggal tayang: "+rkTgl(k.tgl)+"\nPlatform: "+P.map(p=>RKL[p]+(rkQ(k,p)>1?" ("+rkQ(k,p)+" kali)":"")).join(", ")+(lk.length?"\nLink: "+lk.join(", "):"")}).join("\n\n")}
+const rkBln=y=>RK.mn.map((nm,i)=>({nm,ks:rkKon(y,String(i+1).padStart(2,"0"))})).filter(r=>r.ks.length);
+const rkKonX=y=>rkTsv([["Bulan","Judul konten","Tanggal tayang","Platform","Jumlah posting","Link"]].concat(rkBln(y).flatMap(r=>r.ks.flatMap(k=>rkPl(k).map(p=>[r.nm,k.judul,rkTgl(k.tgl),p,rkQ(k,p),RK.links(k,p).join(" ; ")||(p==="Instagram Story"?"":"belum ada")])))));
+function rkCls(u){u=u.toLowerCase();if(/tiktok\./.test(u))return"TikTok";if(/youtu\.?be/.test(u))return"YouTube";if(/instagram\./.test(u))return /\/stories\//.test(u)?"Instagram Story":/\/reels?\//.test(u)?"Instagram Reels":"Instagram Post";return""}
+/* link per platform; konten lama yang hanya punya satu kolom link dipilah dari alamatnya, sama dengan kParse di Mac */
+function rkLinksM(k,p){if(k.pubs&&typeof k.pubs==="object"&&Object.keys(k.pubs).length)return [].concat(k.pubs[p]||[]).map(rkUrl).filter(Boolean);
+ const pl=[].concat(k.platform||[]);return (String(k.pub||"").match(/https?:\/\/[^\s"'<>]+/gi)||[]).map(u=>u.replace(/[),.;]+$/,"")).filter(u=>{let q=rkCls(u);if(q&&!pl.includes(q)&&q.startsWith("Instagram"))q=pl.find(x=>x.startsWith("Instagram")&&x!=="Instagram Story")||pl.find(x=>x.startsWith("Instagram"))||q;return q===p})}
+function rkTahun(y){const R=rkBln(y);if(!R.length)return "";const R2=R.map(r=>({...r,s:rkSum(r.ks)})),A1=rkSum(R.flatMap(r=>r.ks)),U=R.reduce((n,r)=>n+r.ks.length,0),b=R2.reduce((a,r)=>r.s.tot>a.s.tot?r:a),ig=c=>RKP.slice(0,3).filter(p=>c[p]).map(p=>p.replace("Instagram ","")+" "+c[p]).join(" · ");
+ return `Sepanjang ${y}, ${U} konten tayang dipublikasikan menjadi ${A1.tot} posting di seluruh kanal: Instagram ${A1.ig}${A1.ig?" ("+ig(A1.c)+")":""}, TikTok ${A1.tt}, dan YouTube ${A1.yt}. Bulan paling ramai adalah ${b.nm} dengan ${b.s.tot} posting dari ${b.ks.length} konten.\n\n`+R2.map(r=>`${r.nm}: ${r.s.tot} posting dari ${r.ks.length} konten (Instagram ${r.s.ig}${r.s.ig?" – "+ig(r.s.c):""}, TikTok ${r.s.tt}, YouTube ${r.s.yt})`).join("\n")}
+let RK_TX="",CVM={id:"",t:"",q:"",b:""};
+const rkBtnM=(js,l,p)=>`<button type="button" class="qa${p?" pri":""}" onclick="copyTxt(this,${esc(js)})">${IC_COPY} ${esc(l)}</button>`;
+function covPopM(id,b){CVM={id,t:"",q:"",b:b||""};covDrawM()}
+function covSetM(t){CVM.t=t;covDrawM()}
+function covDrawM(){const r=byId("rilis",CVM.id),a=rkArts(CVM.id);if(!r||!a.length)return;const n=t=>a.filter(x=>x.Tone===t).length;
+ showSheet(`<div class="grab"></div>${CVM.b?`<button type="button" class="kx-back" onclick="${CVM.b==="item"?`openItem('rilis','${esc(r.id)}')`:"repPop(RPOP.type,RPOP.key)"}">← ${CVM.b==="item"?"Detail rilis":"Daftar rilis"}</button>`:""}<div class="sh-t">Coverage rilis</div><p class="rsub" style="margin-top:4px">${esc(r.judul||"(tanpa judul)")}</p>
+ <div class="fgo mp-tn">${[["","Semua",a.length],["Positive","Positif",n("Positive")],["Neutral","Netral",n("Neutral")]].map(([v,l,k])=>`<button type="button" class="chip ${v===CVM.t?"on":""}" aria-pressed="${v===CVM.t}" onclick="covSetM('${v}')">${l} ${k}</button>`).join("")}</div>
+ <div class="note mp-s">${esc(rkCovS(r,pfRgM))}</div><div class="qas">${rkBtnM("rkCovT(byId('rilis',CVM.id),pfRgM)","Salin ringkasan",1)}${rkBtnM("rkCovX(rkGrp(CVM.id,CVM.t,CVM.q))","Salin daftar berita")}</div>
+ <input type="search" class="mp-q" aria-label="Cari judul, media, atau isu" placeholder="Cari judul, media, atau isu…" autocomplete="off" oninput="CVM.q=this.value;covListM()"><div id="cv-l"></div>`);
+ $("#sheet .mp-q").value=CVM.q;covListM()}
+function covListM(){const G=rkGrp(CVM.id,CVM.t,CVM.q);$("#cv-l").innerHTML=G.length?`<div class="card">${G.map((g,i)=>{const nm=new Set(g.a.map(x=>x["Media Name"]).filter(Boolean)).size;return `<details class="exp"${i===0||CVM.q?" open":""}><summary><span class="pf-row"><span class="pf-gi">${pfIM("news")}</span><span><b>${esc(g.n)}</b>${pfTgM([["calendar","mu",pfRgM(g.a.map(x=>x.Date))],nm&&["world","mu",nm+" media"]])}</span></span><span class="badge b-mu">${g.a.length} berita</span></summary><div class="mp-d">${g.a.map(x=>{const u=rkUrl(x.Source),h=`<div class="grow"><b>${esc(x.Title||"(tanpa judul)")}</b><small>${esc(x["Media Name"]||"media tidak diketahui")} · ${x.Date?fd(x.Date):"tanggal belum diisi"}${u?"":" · link belum ada"}</small></div>${x.Tone?`<span class="mp-t"><i class="dot" style="background:${MXC[x.Tone]||MXC.X}"></i>${esc(MXTL[x.Tone]||x.Tone)}</span>`:""}`;return u?`<a class="mp-a" href="${esc(u)}" target="_blank" rel="noopener">${h}</a>`:`<div class="mp-a">${h}</div>`}).join("")}</div></details>`}).join("")}</div>`:'<div class="empty">Tidak ada berita yang cocok.</div>'}
 /* ---------- Detail rilis: coverage per tipe media (Sheet medmon, isu terhubung, tanpa berita Negative) ---------- */
 function rilList(key){let rs=rilisYr(A.ry);if(key==="m")rs=rs.filter(l=>(l.tgl||"").slice(5,7)===A.rm);return rs.sort((a,b)=>(b.tgl||"").localeCompare(a.tgl||""))}
 function rilStats(id){
@@ -773,7 +830,7 @@ function summary(k,r){
     L.push("Rilis \""+(r.judul||"(tanpa judul)")+"\" "+(terbit?"terbit":batal(r)?"batal":"dijadwalkan")+(r.tgl?" tanggal "+fd(r.tgl):"")+(terbit?".":" (status: "+(st||"belum diisi")+")."));
     add("Link publikasi",url(r.pub)||"belum ada");
     const c=rilStats(r.id);
-    if(c.count)L.push("Coverage: "+c.count+" pemberitaan (Media Online "+rdPct(c.on,c.count)+", Media Cetak "+rdPct(c.ce,c.count)+", Media TV "+rdPct(c.tv,c.count)+").");
+    if(c.count)L.push("Coverage: "+c.count+" pemberitaan ("+rkMed(rkArts(r.id))+").");
     else if(+r.cov)L.push("Coverage: "+r.cov+" pemberitaan.");
     else L.push("Coverage: belum ada data.");
     return L.join("\n");
